@@ -233,12 +233,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Small, compact centered camera framing (~1/5 of the screen)
+      // Small, compact centered camera framing (50% smaller on screen)
       const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.1, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 11.2 : 9.2),
-        BOARD.z + (mobile ? 16.5 : 13.8)
+        BOARD_TOP + (mobile ? 22.4 : 18.4),
+        BOARD.z + (mobile ? 33.0 : 27.6)
       );
 
       // Hero origin camera & look
@@ -503,8 +503,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
       // Lighting & atmosphere during intro: warm, crisp, luminous ivory gallery lighting
       fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * dt));
-      fog.current.near = damp(fog.current.near, 5, 4, dt);
-      fog.current.far = damp(fog.current.far, 55, 4, dt);
+      fog.current.near = damp(fog.current.near, 10, 4, dt);
+      fog.current.far = damp(fog.current.far, 90, 4, dt);
       key.current.intensity = damp(key.current.intensity, 180, 4, dt);
       rim.current.intensity = damp(rim.current.intensity, 3.2, 4, dt);
       ambient.current.intensity = damp(ambient.current.intensity, 0.72, 4, dt);
@@ -668,7 +668,7 @@ export default function ChessScene({ order, onLost }: { order: string[]; onLost:
     <Canvas
       shadows={mobile ? false : "percentage"}
       dpr={[1, mobile ? 1.25 : 1.5]}
-      camera={{ fov: 32, position: [0, 2, 9], near: 0.1, far: 60 }}
+      camera={{ fov: 32, position: [0, 2, 9], near: 0.1, far: 95 }}
       gl={{ antialias: !mobile, alpha: true, powerPreference: "default", failIfMajorPerformanceCaveat: false }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
