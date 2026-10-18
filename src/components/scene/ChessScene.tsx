@@ -190,12 +190,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([7, 4]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Small, compact centered camera framing
-      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.3, BOARD.z);
+      // Very small, compact centered camera framing (~1/5 of the screen)
+      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.1, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 6.5 : 5.0),
-        BOARD.z + (mobile ? 9.2 : 7.6)
+        BOARD_TOP + (mobile ? 14.0 : 11.5),
+        BOARD.z + (mobile ? 21.0 : 17.5)
       );
 
       // Hero origin camera & look
@@ -223,6 +223,11 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const camPos = new THREE.Vector3();
       const lookPos = new THREE.Vector3();
       const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
+
+      // Miniature piece scale during intro so the board never looks crowded
+      const introScale = mobile ? 0.32 : 0.52;
+      const heroScale = mobile ? 0.42 : 0.8;
+      let pieceTargetScale = introScale;
 
       if (t < 0.3) {
         // Initial setup on small center board
@@ -366,6 +371,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         camPos.lerpVectors(centerCam, heroCam, u);
         lookPos.lerpVectors(centerLook, heroLook, u);
 
+        // Zoom piece scale from miniature intro scale up to hero scale
+        pieceTargetScale = lerp(introScale, heroScale, u);
+
         if (u < 0.45) {
           weights.queen = 1;
         } else {
@@ -380,6 +388,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         weights.pawn = 1;
         camPos.copy(heroCam);
         lookPos.copy(heroLook);
+        pieceTargetScale = heroScale;
         introStore.completeIntro();
       }
 
@@ -396,7 +405,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         spin.current += dt;
         g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
       }
-      g.scale.setScalar(damp(g.scale.x, mobile ? 0.42 : 0.8, 6, dt));
+      g.scale.setScalar(damp(g.scale.x, pieceTargetScale, 6, dt));
 
       // Contact shadow
       const height = g.position.y - BOARD_TOP;
