@@ -2,26 +2,20 @@
 
 import { useSyncExternalStore } from "react";
 
-export type IntroPiece = "pawn" | "knight" | "bishop" | "king";
+export type IntroPiece = "pawn" | "knight" | "bishop" | "queen";
 
 export interface IntroState {
   isActive: boolean;
   isCompleted: boolean;
   piece: IntroPiece;
-  moveNotation: string;
-  phaseName: string;
   progress: number; // 0 to 1
-  canSkip: boolean;
 }
 
 const INITIAL_STATE: IntroState = {
   isActive: true,
   isCompleted: false,
   piece: "pawn",
-  moveNotation: "1. e2 → e4",
-  phaseName: "The Opening Move",
   progress: 0,
-  canSkip: true,
 };
 
 let currentState: IntroState = { ...INITIAL_STATE };
@@ -39,24 +33,15 @@ export const introStore = {
     notify();
   },
 
-  updateProgress: (
-    progress: number,
-    piece: IntroPiece,
-    moveNotation: string,
-    phaseName: string
-  ) => {
-    // Avoid unnecessary notifications if nothing key changed and progress difference is tiny
+  updateProgress: (progress: number, piece: IntroPiece) => {
     const shouldNotify =
       currentState.piece !== piece ||
-      currentState.moveNotation !== moveNotation ||
-      Math.abs(currentState.progress - progress) > 0.015;
+      Math.abs(currentState.progress - progress) > 0.02;
 
     currentState = {
       ...currentState,
       progress: Math.min(1, Math.max(0, progress)),
       piece,
-      moveNotation,
-      phaseName,
     };
 
     if (shouldNotify) {
@@ -72,8 +57,6 @@ export const introStore = {
       isCompleted: true,
       progress: 1,
       piece: "pawn",
-      phaseName: "Station Origin",
-      moveNotation: "e2 · HOME",
     };
     if (typeof window !== "undefined") {
       try {
