@@ -257,8 +257,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         introTime.current = 0;
       }
 
-      // 20% faster animation speed (1.20x)
-      const idt = dt * 1.2;
+      // 25% faster animation speed (1.50x speed multiplier)
+      const idt = dt * 1.5;
       introTime.current += idt;
       const t = introTime.current;
       const progress = clamp01(t / 4.15);
