@@ -112,8 +112,19 @@ function Board() {
   const top = useMemo(() => boardTexture(), []);
   const side = useMemo(() => stoneTexture(4), []);
   const materials = useMemo(() => {
-    const edge = new THREE.MeshStandardMaterial({ map: side, roughness: 0.9, color: "#c9ccd3" });
-    const face = new THREE.MeshStandardMaterial({ map: top, roughness: 0.62, metalness: 0.08 });
+    // Sleek smoked ebony / dark bronze rim for the board slab frame
+    const edge = new THREE.MeshStandardMaterial({
+      map: side,
+      roughness: 0.35,
+      metalness: 0.65,
+      color: "#181b22",
+    });
+    // Polished satin luxury grandmaster playing surface
+    const face = new THREE.MeshStandardMaterial({
+      map: top,
+      roughness: 0.38,
+      metalness: 0.16,
+    });
     // Box faces: +x, -x, +y (top), -y, +z, -z
     return [edge, edge, face, edge, edge, edge];
   }, [top, side]);
@@ -178,9 +189,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const knightMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#282c37",
-        roughness: 0.28,
-        metalness: 0.58,
+        color: "#20232c",
+        roughness: 0.25,
+        metalness: 0.65,
         transparent: true,
         opacity: 1.0,
       }),
@@ -189,22 +200,22 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const bishopMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#282c37",
-        roughness: 0.28,
-        metalness: 0.58,
+        color: "#20232c",
+        roughness: 0.25,
+        metalness: 0.65,
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.55,
       }),
     [],
   );
   const queenMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#282c37",
-        roughness: 0.28,
-        metalness: 0.58,
+        color: "#20232c",
+        roughness: 0.25,
+        metalness: 0.65,
         transparent: true,
-        opacity: 0.35,
+        opacity: 0.45,
       }),
     [],
   );
@@ -233,12 +244,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Small, compact centered camera framing (50% smaller on screen)
-      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.1, BOARD.z);
+      // Focused, compact centered camera framing with prominent piece visibility
+      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.35, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 22.4 : 18.4),
-        BOARD.z + (mobile ? 33.0 : 27.6)
+        BOARD_TOP + (mobile ? 9.8 : 7.8),
+        BOARD.z + (mobile ? 14.5 : 11.5)
       );
 
       // Hero origin camera & look
@@ -267,8 +278,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const lookPos = new THREE.Vector3();
       const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
 
-      // Miniature piece scale during intro so pieces have generous spacing on the board
-      const introScale = mobile ? 0.32 : 0.44;
+      // Elevated piece scale so Staunton pieces command complete focus and crisp visibility
+      const introScale = mobile ? 0.65 : 0.85;
       const heroScale = mobile ? 0.42 : 0.8;
       let pieceTargetScale = introScale;
 
@@ -277,24 +288,24 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         targetPos.copy(pos_pawn_start);
         weights.pawn = 1;
         setGroupOpacity(targetKnight.current, 1.0);
-        setGroupOpacity(targetBishop.current, 0.45); // Visible translucent waiting piece
-        setGroupOpacity(targetQueen.current, 0.35);  // Visible translucent waiting piece
+        setGroupOpacity(targetBishop.current, 0.55); // Visible translucent waiting piece
+        setGroupOpacity(targetQueen.current, 0.45);  // Visible translucent waiting piece
 
         if (targetKnight.current) {
           targetKnight.current.position.copy(pos_knight);
-          targetKnight.current.scale.setScalar(introScale * 0.95);
+          targetKnight.current.scale.setScalar(introScale * 0.96);
           targetKnight.current.rotation.set(0, 0, 0);
           targetKnight.current.visible = true;
         }
         if (targetBishop.current) {
           targetBishop.current.position.copy(pos_bishop);
-          targetBishop.current.scale.setScalar(introScale * 0.9);
+          targetBishop.current.scale.setScalar(introScale * 0.92);
           targetBishop.current.rotation.set(0, 0, 0);
           targetBishop.current.visible = true;
         }
         if (targetQueen.current) {
           targetQueen.current.position.copy(pos_queen);
-          targetQueen.current.scale.setScalar(introScale * 0.9);
+          targetQueen.current.scale.setScalar(introScale * 0.94);
           targetQueen.current.rotation.set(0, 0, 0);
           targetQueen.current.visible = true;
         }
@@ -312,11 +323,11 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         if (u < 0.65) {
           weights.pawn = 1;
           setGroupOpacity(targetKnight.current, 1.0);
-          setGroupOpacity(targetBishop.current, 0.45);
-          setGroupOpacity(targetQueen.current, 0.35);
+          setGroupOpacity(targetBishop.current, 0.55);
+          setGroupOpacity(targetQueen.current, 0.45);
           if (targetKnight.current) {
             targetKnight.current.position.copy(pos_knight);
-            targetKnight.current.scale.setScalar(introScale * 0.95);
+            targetKnight.current.scale.setScalar(introScale * 0.96);
             targetKnight.current.rotation.set(0, 0, 0);
             targetKnight.current.visible = true;
           }
@@ -326,13 +337,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           if (targetKnight.current) {
             targetKnight.current.position.set(pos_knight.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_knight.z - hit * 0.45);
             targetKnight.current.rotation.set(-hit * 0.8, 0, -hit * 1.6);
-            targetKnight.current.scale.setScalar(introScale * 0.95 * Math.max(0, 1 - hit));
+            targetKnight.current.scale.setScalar(introScale * 0.96 * Math.max(0, 1 - hit));
             targetKnight.current.visible = hit < 0.98;
           }
           setGroupOpacity(targetKnight.current, 1.0 * (1 - hit));
           // Bishop smoothly illuminates as next target
-          setGroupOpacity(targetBishop.current, lerp(0.45, 1.0, hit));
-          setGroupOpacity(targetQueen.current, 0.35);
+          setGroupOpacity(targetBishop.current, lerp(0.55, 1.0, hit));
+          setGroupOpacity(targetQueen.current, 0.45);
 
           weights.pawn = 1 - hit;
           weights.knight = hit;
@@ -359,10 +370,10 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         if (u < 0.65) {
           weights.knight = 1;
           setGroupOpacity(targetBishop.current, 1.0);
-          setGroupOpacity(targetQueen.current, 0.35);
+          setGroupOpacity(targetQueen.current, 0.45);
           if (targetBishop.current) {
             targetBishop.current.position.copy(pos_bishop);
-            targetBishop.current.scale.setScalar(introScale * 0.9);
+            targetBishop.current.scale.setScalar(introScale * 0.92);
             targetBishop.current.rotation.set(0, 0, 0);
             targetBishop.current.visible = true;
           }
@@ -372,12 +383,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           if (targetBishop.current) {
             targetBishop.current.position.set(pos_bishop.x + hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.45);
             targetBishop.current.rotation.set(-hit * 0.8, 0, hit * 1.6);
-            targetBishop.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
+            targetBishop.current.scale.setScalar(introScale * 0.92 * Math.max(0, 1 - hit));
             targetBishop.current.visible = hit < 0.98;
           }
           setGroupOpacity(targetBishop.current, 1.0 * (1 - hit));
           // Queen smoothly illuminates as final target
-          setGroupOpacity(targetQueen.current, lerp(0.35, 1.0, hit));
+          setGroupOpacity(targetQueen.current, lerp(0.45, 1.0, hit));
 
           weights.knight = 1 - hit;
           weights.bishop = hit;
@@ -400,7 +411,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           setGroupOpacity(targetQueen.current, 1.0);
           if (targetQueen.current) {
             targetQueen.current.position.copy(pos_queen);
-            targetQueen.current.scale.setScalar(introScale * 0.9);
+            targetQueen.current.scale.setScalar(introScale * 0.94);
             targetQueen.current.rotation.set(0, 0, 0);
             targetQueen.current.visible = true;
           }
@@ -410,7 +421,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           if (targetQueen.current) {
             targetQueen.current.position.set(pos_queen.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.45);
             targetQueen.current.rotation.set(-hit * 0.8, 0, -hit * 1.6);
-            targetQueen.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
+            targetQueen.current.scale.setScalar(introScale * 0.94 * Math.max(0, 1 - hit));
             targetQueen.current.visible = hit < 0.98;
           }
           setGroupOpacity(targetQueen.current, 1.0 * (1 - hit));
@@ -504,10 +515,10 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       // Lighting & atmosphere during intro: warm, crisp, luminous ivory gallery lighting
       fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * dt));
       fog.current.near = damp(fog.current.near, 10, 4, dt);
-      fog.current.far = damp(fog.current.far, 90, 4, dt);
-      key.current.intensity = damp(key.current.intensity, 180, 4, dt);
-      rim.current.intensity = damp(rim.current.intensity, 3.2, 4, dt);
-      ambient.current.intensity = damp(ambient.current.intensity, 0.72, 4, dt);
+      fog.current.far = damp(fog.current.far, 65, 4, dt);
+      key.current.intensity = damp(key.current.intensity, 195, 4, dt);
+      rim.current.intensity = damp(rim.current.intensity, 3.6, 4, dt);
+      ambient.current.intensity = damp(ambient.current.intensity, 0.78, 4, dt);
       stones.current.visible = false;
       return;
     }
@@ -639,13 +650,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       </group>
 
       {/* Target pieces waiting on the board for the authentic chess captures */}
-      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.44}>
+      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.82}>
         <Knight material={knightMat} />
       </group>
-      <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.41}>
+      <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.78}>
         <Bishop material={bishopMat} />
       </group>
-      <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.43}>
+      <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.80}>
         <Queen material={queenMat} />
       </group>
 
