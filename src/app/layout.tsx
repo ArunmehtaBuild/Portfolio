@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Fraunces, IBM_Plex_Mono, Instrument_Serif, Special_Elite } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Cursor } from "@/components/motion/Cursor";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { siteUrl } from "@/lib/site";
@@ -80,6 +81,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         </SmoothScroll>
         <Cursor />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
