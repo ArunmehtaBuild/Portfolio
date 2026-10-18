@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { introStore } from "./introStore";
 import { Bishop, King, Knight, Pawn, Queen, useGold } from "./pieces";
-import { boardTexture, contactShadowTexture, introBoardTexture, stoneTexture } from "./textures";
+import { boardTexture, contactShadowTexture, introBoardTexture, loaderHaloTexture, stoneTexture } from "./textures";
 
 /**
  * A gold chess piece travels across a terrazzo board as you scroll the home page:
@@ -198,11 +198,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const piece = useRef<THREE.Group>(null!);
   const shadow = useRef<THREE.Mesh>(null!);
   const shadowMap = useMemo(() => contactShadowTexture(), []);
+  const loaderHaloMap = useMemo(() => loaderHaloTexture(), []);
   const kinds = useRef<Record<PieceKind, THREE.Group | null>>({ pawn: null, knight: null, bishop: null, queen: null, king: null });
   const targetKnight = useRef<THREE.Group>(null!);
   const targetBishop = useRef<THREE.Group>(null!);
   const targetQueen = useRef<THREE.Group>(null!);
   const introBoard = useRef<THREE.Group>(null!);
+  const loaderRing = useRef<THREE.Mesh>(null!);
   const stones = useRef<THREE.Group>(null!);
   const key = useRef<THREE.SpotLight>(null!);
   const rim = useRef<THREE.DirectionalLight>(null!);
@@ -317,13 +319,25 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       let pieceTargetScale = introScale;
 
       if (t < 0.90) {
-        // Step 0: Showcase starting Pawn clearly on e2 so it is fully visible before moving
+        // Step 0: Showcase starting Pawn clearly on e2 with hypnotic 3D loader hover
         targetPos.copy(pos_pawn_start);
+        lift = Math.sin(t * 7) * 0.035;
+        tiltX = Math.sin(t * 5) * 0.025;
+        tiltZ = Math.cos(t * 5) * 0.02;
         weights.pawn = 1;
+
         if (introBoard.current) {
           introBoard.current.visible = true;
           setGroupOpacity(introBoard.current, 1.0);
         }
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(pos_pawn_start.x, BOARD_TOP + 0.005, pos_pawn_start.z);
+          loaderRing.current.rotation.z += idt * 2.2;
+          loaderRing.current.scale.setScalar(introScale * (1.1 + Math.sin(t * 6) * 0.08));
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85;
+        }
+
         setGroupOpacity(targetKnight.current, 1.0);
         setGroupOpacity(targetBishop.current, 0.55); // Visible translucent waiting piece
         setGroupOpacity(targetQueen.current, 0.45);  // Visible translucent waiting piece
@@ -347,6 +361,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           targetQueen.current.visible = true;
         }
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "pawn");
       } else if (t < 1.65) {
@@ -356,6 +372,14 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lift = Math.sin(Math.PI * u) * 0.32;
         tiltX = Math.sin(Math.PI * u) * 0.05;
         weights.pawn = 1;
+
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(targetPos.x, BOARD_TOP + 0.005, targetPos.z);
+          loaderRing.current.rotation.z += idt * 2.5;
+          loaderRing.current.scale.setScalar(introScale * 1.1);
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85;
+        }
 
         setGroupOpacity(targetKnight.current, 1.0);
         setGroupOpacity(targetBishop.current, 0.55);
@@ -369,6 +393,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         if (targetBishop.current) targetBishop.current.visible = true;
         if (targetQueen.current) targetQueen.current.visible = true;
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "pawn");
       } else if (t < 2.45) {
@@ -385,17 +411,34 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           setGroupOpacity(targetBishop.current, 0.55);
           setGroupOpacity(targetQueen.current, 0.45);
           if (targetKnight.current) {
-            targetKnight.current.position.copy(pos_knight);
+            // Pre-strike anticipation shudder on target piece
+            const pre = clamp01((u - 0.42) / 0.23);
+            const shiver = pre > 0 ? Math.sin(pre * Math.PI * 18) * 0.035 * pre : 0;
+            targetKnight.current.position.set(pos_knight.x + shiver, BOARD_TOP, pos_knight.z + shiver * 0.4);
+            targetKnight.current.rotation.set(0, shiver * 1.5, shiver * 2);
             targetKnight.current.scale.setScalar(introScale * 0.96);
-            targetKnight.current.rotation.set(0, 0, 0);
             targetKnight.current.visible = true;
           }
         } else {
-          // Impact! Target Knight gets knocked off the board
+          // Impact! Shaky kinetic strike and shockwave
           const hit = smooth(clamp01((u - 0.65) / 0.35));
+          const impact = Math.sin(hit * Math.PI * 14) * Math.exp(-hit * 4.0);
+
+          // Both pieces and camera experience dynamic impact shudder
+          targetPos.x += impact * 0.065;
+          targetPos.z += impact * 0.045;
+          tiltZ += impact * 0.14;
+          tiltX += impact * 0.09;
+          camPos.x += impact * 0.04;
+          camPos.y += impact * 0.025;
+
           if (targetKnight.current) {
-            targetKnight.current.position.set(pos_knight.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_knight.z - hit * 0.45);
-            targetKnight.current.rotation.set(-hit * 0.8, 0, -hit * 1.6);
+            targetKnight.current.position.set(
+              pos_knight.x - hit * 0.45 + impact * 0.08,
+              BOARD_TOP + hit * 0.2 - hit * hit * 1.8,
+              pos_knight.z - hit * 0.45 + impact * 0.06
+            );
+            targetKnight.current.rotation.set(-hit * 0.8 + impact * 0.25, impact * 0.3, -hit * 1.6);
             targetKnight.current.scale.setScalar(introScale * 0.96 * Math.max(0, 1 - hit));
             targetKnight.current.visible = hit < 0.98;
           }
@@ -407,9 +450,22 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           weights.pawn = 1 - hit;
           weights.knight = hit;
         }
+
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(targetPos.x, BOARD_TOP + 0.005, targetPos.z);
+          loaderRing.current.rotation.z += idt * 3.0;
+          const hit = u >= 0.65 ? smooth(clamp01((u - 0.65) / 0.35)) : 0;
+          const pulse = 1.1 + hit * 1.35;
+          loaderRing.current.scale.setScalar(introScale * pulse);
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - hit * 0.5);
+        }
+
         if (targetBishop.current) targetBishop.current.visible = true;
         if (targetQueen.current) targetQueen.current.visible = true;
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "pawn" : "knight");
       } else if (t < 3.25) {
@@ -431,17 +487,33 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           setGroupOpacity(targetBishop.current, 1.0);
           setGroupOpacity(targetQueen.current, 0.45);
           if (targetBishop.current) {
-            targetBishop.current.position.copy(pos_bishop);
+            // Pre-strike anticipation shudder on target piece
+            const pre = clamp01((u - 0.42) / 0.23);
+            const shiver = pre > 0 ? Math.sin(pre * Math.PI * 18) * 0.035 * pre : 0;
+            targetBishop.current.position.set(pos_bishop.x + shiver, BOARD_TOP, pos_bishop.z + shiver * 0.4);
+            targetBishop.current.rotation.set(0, -shiver * 1.5, -shiver * 2);
             targetBishop.current.scale.setScalar(introScale * 0.92);
-            targetBishop.current.rotation.set(0, 0, 0);
             targetBishop.current.visible = true;
           }
         } else {
-          // Impact! Target Bishop gets knocked off the board
+          // Impact! Shaky kinetic strike and shockwave
           const hit = smooth(clamp01((u - 0.65) / 0.35));
+          const impact = Math.sin(hit * Math.PI * 14) * Math.exp(-hit * 4.0);
+
+          targetPos.x += impact * 0.07;
+          targetPos.z += impact * 0.05;
+          tiltZ += impact * 0.15;
+          tiltX += impact * 0.10;
+          camPos.x += impact * 0.045;
+          camPos.y += impact * 0.03;
+
           if (targetBishop.current) {
-            targetBishop.current.position.set(pos_bishop.x + hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.45);
-            targetBishop.current.rotation.set(-hit * 0.8, 0, hit * 1.6);
+            targetBishop.current.position.set(
+              pos_bishop.x + hit * 0.45 + impact * 0.08,
+              BOARD_TOP + hit * 0.2 - hit * hit * 1.8,
+              pos_bishop.z - hit * 0.45 + impact * 0.06
+            );
+            targetBishop.current.rotation.set(-hit * 0.8 + impact * 0.25, -impact * 0.3, hit * 1.6);
             targetBishop.current.scale.setScalar(introScale * 0.92 * Math.max(0, 1 - hit));
             targetBishop.current.visible = hit < 0.98;
           }
@@ -452,8 +524,21 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           weights.knight = 1 - hit;
           weights.bishop = hit;
         }
+
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(targetPos.x, BOARD_TOP + 0.005, targetPos.z);
+          loaderRing.current.rotation.z += idt * 3.2;
+          const hit = u >= 0.65 ? smooth(clamp01((u - 0.65) / 0.35)) : 0;
+          const pulse = 1.1 + hit * 1.4;
+          loaderRing.current.scale.setScalar(introScale * pulse);
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - hit * 0.5);
+        }
+
         if (targetQueen.current) targetQueen.current.visible = true;
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "knight" : "bishop");
       } else if (t < 4.05) {
@@ -469,17 +554,33 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           weights.bishop = 1;
           setGroupOpacity(targetQueen.current, 1.0);
           if (targetQueen.current) {
-            targetQueen.current.position.copy(pos_queen);
+            // Pre-strike anticipation shudder on target piece
+            const pre = clamp01((u - 0.42) / 0.23);
+            const shiver = pre > 0 ? Math.sin(pre * Math.PI * 18) * 0.035 * pre : 0;
+            targetQueen.current.position.set(pos_queen.x + shiver, BOARD_TOP, pos_queen.z + shiver * 0.4);
+            targetQueen.current.rotation.set(0, shiver * 1.5, shiver * 2);
             targetQueen.current.scale.setScalar(introScale * 0.94);
-            targetQueen.current.rotation.set(0, 0, 0);
             targetQueen.current.visible = true;
           }
         } else {
-          // Impact! Target Queen gets knocked off the board
+          // Impact! Shaky kinetic strike and shockwave
           const hit = smooth(clamp01((u - 0.65) / 0.35));
+          const impact = Math.sin(hit * Math.PI * 14) * Math.exp(-hit * 4.0);
+
+          targetPos.x += impact * 0.075;
+          targetPos.z += impact * 0.055;
+          tiltZ += impact * 0.16;
+          tiltX += impact * 0.11;
+          camPos.x += impact * 0.05;
+          camPos.y += impact * 0.035;
+
           if (targetQueen.current) {
-            targetQueen.current.position.set(pos_queen.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.45);
-            targetQueen.current.rotation.set(-hit * 0.8, 0, -hit * 1.6);
+            targetQueen.current.position.set(
+              pos_queen.x - hit * 0.45 + impact * 0.08,
+              BOARD_TOP + hit * 0.2 - hit * hit * 1.8,
+              pos_queen.z - hit * 0.45 + impact * 0.06
+            );
+            targetQueen.current.rotation.set(-hit * 0.8 + impact * 0.25, impact * 0.3, -hit * 1.6);
             targetQueen.current.scale.setScalar(introScale * 0.94 * Math.max(0, 1 - hit));
             targetQueen.current.visible = hit < 0.98;
           }
@@ -488,17 +589,41 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           weights.bishop = 1 - hit;
           weights.queen = hit;
         }
+
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(targetPos.x, BOARD_TOP + 0.005, targetPos.z);
+          loaderRing.current.rotation.z += idt * 3.4;
+          const hit = u >= 0.65 ? smooth(clamp01((u - 0.65) / 0.35)) : 0;
+          const pulse = 1.1 + hit * 1.45;
+          loaderRing.current.scale.setScalar(introScale * pulse);
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - hit * 0.5);
+        }
+
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "bishop" : "queen");
       } else if (t < 4.50) {
-        // Step 5: Queen crowned on 8th rank d8 [3, 8]
+        // Step 5: Queen crowned on 8th rank d8 [3, 8] with rapid loader dial
         if (targetQueen.current) targetQueen.current.visible = false;
         targetPos.copy(pos_queen);
-        lift = 0;
+        lift = Math.sin(t * 8) * 0.04;
         weights.queen = 1;
-        spin.current += idt * 1.5;
+        spin.current += idt * 1.8;
+
+        if (loaderRing.current) {
+          loaderRing.current.visible = true;
+          loaderRing.current.position.set(pos_queen.x, BOARD_TOP + 0.005, pos_queen.z);
+          loaderRing.current.rotation.z += idt * 3.8;
+          loaderRing.current.scale.setScalar(introScale * (1.15 + Math.sin(t * 9) * 0.1));
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.9;
+        }
+
         camPos.copy(centerCam);
+        camPos.x += Math.sin(t * 1.5) * 0.16;
+        camPos.y += Math.cos(t * 1.8) * 0.08;
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "queen");
       } else if (t <= 5.40) {
@@ -523,6 +648,14 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           setGroupOpacity(introBoard.current, introFade);
         }
 
+        if (loaderRing.current) {
+          loaderRing.current.position.set(targetPos.x, BOARD_TOP + 0.005, targetPos.z);
+          loaderRing.current.rotation.z += idt * 2.0;
+          loaderRing.current.scale.setScalar(introScale * Math.max(0, 1 - u * 1.2));
+          (loaderRing.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - u);
+          loaderRing.current.visible = u < 0.95;
+        }
+
         if (u < 0.45) {
           weights.queen = 1;
         } else {
@@ -540,6 +673,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         pieceTargetScale = heroScale;
         if (introBoard.current) {
           introBoard.current.visible = false;
+        }
+        if (loaderRing.current) {
+          loaderRing.current.visible = false;
         }
         introStore.completeIntro();
       }
@@ -593,6 +729,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     }
 
     if (introBoard.current) introBoard.current.visible = false;
+    if (loaderRing.current) loaderRing.current.visible = false;
     if (targetKnight.current) targetKnight.current.visible = false;
     if (targetBishop.current) targetBishop.current.visible = false;
     if (targetQueen.current) targetQueen.current.visible = false;
@@ -695,6 +832,21 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       <directionalLight ref={rim} position={[6, 3, -5]} intensity={2} color="#8fb7ff" />
 
       <Board introBoardRef={introBoard} />
+      <mesh
+        ref={loaderRing}
+        rotation-x={-Math.PI / 2}
+        position={[BOARD.x, BOARD_TOP + 0.005, BOARD.z]}
+        renderOrder={3}
+      >
+        <planeGeometry args={[1.5, 1.5]} />
+        <meshBasicMaterial
+          map={loaderHaloMap}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          opacity={0.85}
+        />
+      </mesh>
       <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={2}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0.75} />
