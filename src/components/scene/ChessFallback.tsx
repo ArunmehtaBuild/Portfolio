@@ -1,6 +1,8 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useEffect } from "react";
+import { introStore } from "./introStore";
 
 // Used when WebGL isn't available: gold silhouettes of the same four pieces, crossfading
 // as you scroll (pawn → knight → bishop → queen) and drifting like the 3D piece does.
@@ -34,6 +36,14 @@ function Silhouette({ d, progress, range }: { d: string; progress: MotionValue<n
 }
 
 export function ChessFallback() {
+  useEffect(() => {
+    // If running in fallback mode without WebGL, ensure intro completes gracefully
+    const timer = setTimeout(() => {
+      introStore.completeIntro();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   const { scrollYProgress } = useScroll();
   const x = useTransform(scrollYProgress, [0, 0.35, 0.6, 1], ["0vw", "4vw", "-6vw", "0vw"]);
   const y = useTransform(scrollYProgress, [0, 0.5, 1], ["0vh", "12vh", "4vh"]);
