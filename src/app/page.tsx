@@ -3,6 +3,7 @@ import { AtlasStrip } from "@/components/atlas/AtlasStrip";
 import { SiteHeader } from "@/components/atlas/SiteHeader";
 import { Hero } from "@/components/hero/Hero";
 import { Backdrop } from "@/components/scene/Backdrop";
+import { IntroOverlay } from "@/components/scene/IntroOverlay";
 import { About } from "@/components/sections/About";
 import { Certificates } from "@/components/sections/Certificates";
 import { Contact } from "@/components/sections/Contact";
@@ -32,6 +33,7 @@ const personJsonLd = {
 export default function Home() {
   return (
     <ActiveStopProvider stops={stops}>
+      <IntroOverlay />
       <a
         href="#about"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-bg"
