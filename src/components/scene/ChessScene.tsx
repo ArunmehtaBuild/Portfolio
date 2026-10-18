@@ -257,7 +257,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         introTime.current = 0;
       }
 
-      introTime.current += dt;
+      // 20% faster animation speed (1.20x)
+      const idt = dt * 1.2;
+      introTime.current += idt;
       const t = introTime.current;
       const progress = clamp01(t / 4.15);
 
@@ -272,12 +274,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Focused, compact centered camera framing with prominent piece visibility
+      // Centered camera framing decreased in on-screen size by 50%
       const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.35, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 9.8 : 7.8),
-        BOARD.z + (mobile ? 14.5 : 11.5)
+        BOARD_TOP + (mobile ? 19.6 : 15.6),
+        BOARD.z + (mobile ? 29.0 : 23.0)
       );
 
       // Hero origin camera & look
@@ -517,20 +519,20 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         introStore.completeIntro();
       }
 
-      // Physics damping & application
+      // Physics damping & application (scaled with 1.20x intro speed)
       const g = piece.current;
-      g.position.x = damp(g.position.x, targetPos.x, 8, dt);
-      g.position.z = damp(g.position.z, targetPos.z, 8, dt);
-      g.position.y = damp(g.position.y, BOARD_TOP + lift, 10, dt);
-      g.rotation.z = damp(g.rotation.z, tiltZ, 6, dt);
-      g.rotation.x = damp(g.rotation.x, tiltX, 6, dt);
+      g.position.x = damp(g.position.x, targetPos.x, 8, idt);
+      g.position.z = damp(g.position.z, targetPos.z, 8, idt);
+      g.position.y = damp(g.position.y, BOARD_TOP + lift, 10, idt);
+      g.rotation.z = damp(g.rotation.z, tiltZ, 6, idt);
+      g.rotation.x = damp(g.rotation.x, tiltX, 6, idt);
       if (t >= 2.75 && t < 3.25) {
         g.rotation.y = Math.sin(spin.current) * 0.22;
       } else {
-        spin.current += dt;
+        spin.current += idt;
         g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
       }
-      g.scale.setScalar(damp(g.scale.x, pieceTargetScale, 6, dt));
+      g.scale.setScalar(damp(g.scale.x, pieceTargetScale, 6, idt));
 
       // Contact shadow
       const height = g.position.y - BOARD_TOP;
@@ -539,8 +541,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       (shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.75 * Math.max(0, 1 - height * 0.9);
 
       // Camera & Aim
-      look.current.set(damp(look.current.x, lookPos.x, 6, dt), damp(look.current.y, lookPos.y, 6, dt), damp(look.current.z, lookPos.z, 6, dt));
-      camera.position.set(damp(camera.position.x, camPos.x, 6, dt), damp(camera.position.y, camPos.y, 6, dt), damp(camera.position.z, camPos.z, 6, dt));
+      look.current.set(damp(look.current.x, lookPos.x, 6, idt), damp(look.current.y, lookPos.y, 6, idt), damp(look.current.z, lookPos.z, 6, idt));
+      camera.position.set(damp(camera.position.x, camPos.x, 6, idt), damp(camera.position.y, camPos.y, 6, idt), damp(camera.position.z, camPos.z, 6, idt));
       camera.lookAt(look.current);
 
       // Piece weights
@@ -548,19 +550,19 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         const node = kinds.current[kind];
         if (!node) continue;
         const w = weights[kind];
-        const s = damp(node.scale.x, w, 12, dt);
+        const s = damp(node.scale.x, w, 12, idt);
         node.scale.setScalar(s);
         node.visible = s > 0.01;
         node.rotation.y = FACING[kind] + (1 - w) * 2.4;
       }
 
       // Lighting & atmosphere during intro: warm, crisp, luminous ivory gallery lighting
-      fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * dt));
-      fog.current.near = damp(fog.current.near, 10, 4, dt);
-      fog.current.far = damp(fog.current.far, 65, 4, dt);
-      key.current.intensity = damp(key.current.intensity, 195, 4, dt);
-      rim.current.intensity = damp(rim.current.intensity, 3.6, 4, dt);
-      ambient.current.intensity = damp(ambient.current.intensity, 0.78, 4, dt);
+      fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * idt));
+      fog.current.near = damp(fog.current.near, 10, 4, idt);
+      fog.current.far = damp(fog.current.far, 85, 4, idt);
+      key.current.intensity = damp(key.current.intensity, 195, 4, idt);
+      rim.current.intensity = damp(rim.current.intensity, 3.6, 4, idt);
+      ambient.current.intensity = damp(ambient.current.intensity, 0.78, 4, idt);
       stones.current.visible = false;
       return;
     }
