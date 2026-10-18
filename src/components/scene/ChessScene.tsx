@@ -224,12 +224,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
       // Authentic forward chess moves and tactical captures:
       // 1. Pawn starts on e4 [4, 4] and captures Knight on d5 [3, 5] diagonally forward (exd5)
-      // 2. Knight on d5 [3, 5] jumps in an authentic forward L-shape to capture Bishop on e7 [4, 7] (Nxe7)
-      // 3. Bishop on e7 [4, 7] slices along the forward diagonal to capture Queen on d8 [3, 8] (Bxd8)
+      // 2. Knight on d5 [3, 5] jumps in an authentic forward L-shape to capture Bishop on f6 [5, 6] (Nxf6)
+      // 3. Bishop on f6 [5, 6] slices along the forward diagonal to capture Queen on d8 [3, 8] (Bxd8)
       // 4. Queen crowned on d8 [3, 8], then slides across to e2 [4, 2] (hero origin) and morphs into Pawn!
       const pos_pawn_start = squareToWorld([4, 4]);
       const pos_knight = squareToWorld([3, 5]);
-      const pos_bishop = squareToWorld([4, 7]);
+      const pos_bishop = squareToWorld([5, 6]);
       const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
@@ -343,17 +343,17 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "pawn" : "knight");
       } else if (t < 1.95) {
-        // Move 2: Knight leaps in an authentic forward L-shape and captures Bishop on e7 (Nxe7)
+        // Move 2: Knight leaps in an authentic forward L-shape and captures Bishop on f6 (Nxf6)
         if (targetKnight.current) targetKnight.current.visible = false;
         const u = smooth(clamp01((t - 1.15) / 0.8));
 
-        // Authentic L-shaped forward leap: drives 2 squares forward along Z, then hooks along X
-        const uz = smooth(clamp01(u * 1.3));
-        const ux = smooth(clamp01((u - 0.25) / 0.75));
+        // Authentic L-shaped forward leap: sweeps 2 squares right along X, then hooks 1 square forward along Z
+        const ux = smooth(clamp01(u * 1.3));
+        const uz = smooth(clamp01((u - 0.25) / 0.75));
         targetPos.x = lerp(pos_knight.x, pos_bishop.x, ux);
         targetPos.z = lerp(pos_knight.z, pos_bishop.z, uz);
-        lift = Math.sin(Math.PI * u) * 1.35;
-        tiltX = Math.sin(Math.PI * u) * 0.18;
+        lift = Math.sin(Math.PI * u) * 1.15;
+        tiltX = Math.sin(Math.PI * u) * 0.16;
         tiltZ = -Math.sin(Math.PI * u) * 0.12;
 
         if (u < 0.65) {
@@ -391,7 +391,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         if (targetBishop.current) targetBishop.current.visible = false;
         const u = smooth(clamp01((t - 1.95) / 0.8));
         targetPos.lerpVectors(pos_bishop, pos_queen, u);
-        lift = Math.sin(Math.PI * u) * 0.45;
+        lift = Math.sin(Math.PI * u) * 0.38;
         tiltZ = Math.sin(Math.PI * u) * 0.1;
         tiltX = -Math.sin(Math.PI * u) * 0.1;
 
@@ -642,7 +642,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.44}>
         <Knight material={knightMat} />
       </group>
-      <group ref={targetBishop} position={squareToWorld([4, 7])} scale={0.41}>
+      <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.41}>
         <Bishop material={bishopMat} />
       </group>
       <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.43}>
