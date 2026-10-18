@@ -226,7 +226,25 @@ body {
  * the ivory and the dark tones: the text column (left on desktop, top on phones) always
  * sits on clean background while the board stays visible on the right.
  */
+/* Intro animation: clear the scrim and header while the centered board sequence plays */
+html[data-intro="true"] .scene-scrim {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+html[data-intro="true"] header {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+html[data-intro="true"] #origin {
+  opacity: 0;
+  pointer-events: none;
+}
+#origin {
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .scene-scrim {
+  transition: opacity 0.8s ease;
   background: linear-gradient(
     180deg,
     color-mix(in oklab, var(--bg) 55%, transparent) 0%,
