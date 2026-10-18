@@ -144,6 +144,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const shadow = useRef<THREE.Mesh>(null!);
   const shadowMap = useMemo(() => contactShadowTexture(), []);
   const kinds = useRef<Record<PieceKind, THREE.Group | null>>({ pawn: null, knight: null, bishop: null, queen: null, king: null });
+  const targetKnight = useRef<THREE.Group>(null!);
+  const targetBishop = useRef<THREE.Group>(null!);
+  const targetQueen = useRef<THREE.Group>(null!);
   const stones = useRef<THREE.Group>(null!);
   const key = useRef<THREE.SpotLight>(null!);
   const rim = useRef<THREE.DirectionalLight>(null!);
@@ -155,36 +158,54 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const introTime = useRef(0);
   const pose = usePoseFromScroll(order);
   const gold = useGold();
+  const obsidian = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#181a20",
+        roughness: 0.38,
+        metalness: 0.32,
+      }),
+    [],
+  );
   const terrazzo = useMemo(() => [stoneTexture(1), stoneTexture(2), stoneTexture(3)], []);
 
   useFrame(({ camera, size }, dt) => {
     const store = introStore.getState();
     if (store.isActive) {
+      // Allow replaying: if progress was reset to 0 externally, reset intro timer
+      if (store.progress === 0 && introTime.current > 0.5) {
+        introTime.current = 0;
+      }
+
       introTime.current += dt;
       const t = introTime.current;
-      const progress = clamp01(t / 4.1);
+      const progress = clamp01(t / 4.15);
 
-      const pos_e2 = squareToWorld([4, 2]);
-      const pos_e4 = squareToWorld([4, 4]);
-      const pos_f6 = squareToWorld([5, 6]);
-      const pos_c3 = squareToWorld([2, 3]);
+      // Horizontal capture sequence across rank 4:
+      // Pawn starts at [1, 4] -> takes Knight at [3, 4] -> takes Bishop at [5, 4] -> takes Queen at [7, 4]
+      // Then Queen slides across to origin square [4, 2] (e2) and morphs to Pawn!
+      const pos_pawn_start = squareToWorld([1, 4]);
+      const pos_knight = squareToWorld([3, 4]);
+      const pos_bishop = squareToWorld([5, 4]);
+      const pos_queen = squareToWorld([7, 4]);
+      const pos_origin = squareToWorld([4, 2]);
 
-      // Center camera & look
-      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.45, BOARD.z);
+      // Small, compact centered camera framing
+      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.3, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 4.8 : 3.5),
-        BOARD.z + (mobile ? 6.5 : 5.2)
+        BOARD_TOP + (mobile ? 6.5 : 5.0),
+        BOARD.z + (mobile ? 9.2 : 7.6)
       );
 
-      // Hero camera & look
+      // Hero origin camera & look
       const originPose = POSES.origin;
       const phoneAim = (p: Pose) => p.phoneAim ?? [-1.15, -2.25];
       const originAim = mobile ? phoneAim(originPose) : originPose.aim;
       const heroLook = new THREE.Vector3(
-        pos_e2.x + originAim[0],
+        pos_origin.x + originAim[0],
         BOARD_TOP + (mobile ? 1 : 0.72) + originAim[1],
-        pos_e2.z
+        pos_origin.z
       );
       const zoom = mobile ? (originPose.phone ?? 1.25) : 1;
       const raise = mobile ? (originPose.phoneLift ?? 2.4) : 0;
@@ -203,86 +224,159 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const lookPos = new THREE.Vector3();
       const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
 
-      if (t < 1.1) {
-        // Move 1: Pawn advances from e2 to e4
-        const u = smooth(clamp01((t - 0.2) / 0.85));
-        targetPos.lerpVectors(pos_e2, pos_e4, u);
-        lift = Math.sin(Math.PI * u) * 0.85;
-        tiltX = Math.sin(Math.PI * u) * 0.08;
-        if (u < 0.6) {
-          weights.pawn = 1;
-        } else {
-          const m = smooth(clamp01((u - 0.6) / 0.4));
-          weights.pawn = 1 - m;
-          weights.knight = m;
+      if (t < 0.3) {
+        // Initial setup on small center board
+        targetPos.copy(pos_pawn_start);
+        weights.pawn = 1;
+        if (targetKnight.current) {
+          targetKnight.current.position.copy(pos_knight);
+          targetKnight.current.scale.setScalar(0.85);
+          targetKnight.current.rotation.set(0, 0, 0);
+          targetKnight.current.visible = true;
+        }
+        if (targetBishop.current) {
+          targetBishop.current.position.copy(pos_bishop);
+          targetBishop.current.scale.setScalar(0.8);
+          targetBishop.current.rotation.set(0, 0, 0);
+          targetBishop.current.visible = true;
+        }
+        if (targetQueen.current) {
+          targetQueen.current.position.copy(pos_queen);
+          targetQueen.current.scale.setScalar(0.8);
+          targetQueen.current.rotation.set(0, 0, 0);
+          targetQueen.current.visible = true;
         }
         camPos.copy(centerCam);
         lookPos.copy(centerLook);
-        introStore.updateProgress(progress, "pawn", "1. e2 → e4", "Pawn Advances");
-      } else if (t < 1.9) {
-        // Move 2: Knight leaps from e4 to f6
-        const u = smooth(clamp01((t - 1.1) / 0.75));
-        targetPos.lerpVectors(pos_e4, pos_f6, u);
-        lift = Math.sin(Math.PI * u) * 1.35;
-        tiltX = Math.sin(Math.PI * u) * 0.2;
-        tiltZ = -Math.sin(Math.PI * u) * 0.12;
-        if (u < 0.6) {
-          weights.knight = 1;
-        } else {
-          const m = smooth(clamp01((u - 0.6) / 0.4));
-          weights.knight = 1 - m;
-          weights.bishop = m;
-        }
-        camPos.copy(centerCam);
-        lookPos.copy(centerLook);
-        introStore.updateProgress(progress, "knight", "2. ♘f6", "Knight's Leap");
-      } else if (t < 2.7) {
-        // Move 3: Bishop diagonal slide from f6 to c3
-        const u = smooth(clamp01((t - 1.9) / 0.75));
-        targetPos.lerpVectors(pos_f6, pos_c3, u);
-        lift = Math.sin(Math.PI * u) * 0.6;
-        tiltZ = Math.sin(Math.PI * u) * 0.14;
-        tiltX = -Math.sin(Math.PI * u) * 0.1;
-        if (u < 0.6) {
-          weights.bishop = 1;
-        } else {
-          const m = smooth(clamp01((u - 0.6) / 0.4));
-          weights.bishop = 1 - m;
-          weights.king = m;
-        }
-        camPos.copy(centerCam);
-        lookPos.copy(centerLook);
-        introStore.updateProgress(progress, "bishop", "3. ♗c3", "Bishop Cuts Diagonal");
-      } else if (t < 3.3) {
-        // Move 4: King Presentation
-        targetPos.copy(pos_c3);
-        lift = 0;
-        weights.king = 1;
-        spin.current += dt * 1.8;
-        camPos.copy(centerCam);
-        lookPos.copy(centerLook);
-        introStore.updateProgress(progress, "king", "4. ♔d4 · ROYAL ADVANCE", "The Sovereign King");
-      } else if (t <= 4.1) {
-        // Move 5: The King slides and zooms in, fixing at 1st page's pawn!
-        const u = smooth(clamp01((t - 3.3) / 0.8));
-        targetPos.lerpVectors(pos_c3, pos_e2, u);
+        introStore.updateProgress(progress, "pawn");
+      } else if (t < 1.15) {
+        // Move 1: Pawn horizontally advances and captures the Knight!
+        const u = smooth(clamp01((t - 0.3) / 0.85));
+        targetPos.lerpVectors(pos_pawn_start, pos_knight, u);
         lift = Math.sin(Math.PI * u) * 0.55;
+        tiltZ = -Math.sin(Math.PI * u) * 0.08;
+
+        if (u < 0.65) {
+          weights.pawn = 1;
+          if (targetKnight.current) {
+            targetKnight.current.position.copy(pos_knight);
+            targetKnight.current.scale.setScalar(0.85);
+            targetKnight.current.rotation.set(0, 0, 0);
+            targetKnight.current.visible = true;
+          }
+        } else {
+          // Impact! Target Knight gets knocked off
+          const hit = smooth(clamp01((u - 0.65) / 0.35));
+          if (targetKnight.current) {
+            targetKnight.current.position.set(pos_knight.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_knight.z - hit * 0.3);
+            targetKnight.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
+            targetKnight.current.scale.setScalar(0.85 * Math.max(0, 1 - hit));
+            targetKnight.current.visible = hit < 0.98;
+          }
+          weights.pawn = 1 - hit;
+          weights.knight = hit;
+        }
+        if (targetBishop.current) targetBishop.current.visible = true;
+        if (targetQueen.current) targetQueen.current.visible = true;
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, u < 0.65 ? "pawn" : "knight");
+      } else if (t < 1.95) {
+        // Move 2: Knight horizontally leaps and captures the Bishop!
+        if (targetKnight.current) targetKnight.current.visible = false;
+        const u = smooth(clamp01((t - 1.15) / 0.8));
+        targetPos.lerpVectors(pos_knight, pos_bishop, u);
+        lift = Math.sin(Math.PI * u) * 1.15;
+        tiltZ = -Math.sin(Math.PI * u) * 0.14;
+
+        if (u < 0.65) {
+          weights.knight = 1;
+          if (targetBishop.current) {
+            targetBishop.current.position.copy(pos_bishop);
+            targetBishop.current.scale.setScalar(0.8);
+            targetBishop.current.rotation.set(0, 0, 0);
+            targetBishop.current.visible = true;
+          }
+        } else {
+          // Impact! Target Bishop gets knocked off
+          const hit = smooth(clamp01((u - 0.65) / 0.35));
+          if (targetBishop.current) {
+            targetBishop.current.position.set(pos_bishop.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.3);
+            targetBishop.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
+            targetBishop.current.scale.setScalar(0.8 * Math.max(0, 1 - hit));
+            targetBishop.current.visible = hit < 0.98;
+          }
+          weights.knight = 1 - hit;
+          weights.bishop = hit;
+        }
+        if (targetQueen.current) targetQueen.current.visible = true;
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, u < 0.65 ? "knight" : "bishop");
+      } else if (t < 2.75) {
+        // Move 3: Bishop horizontally slides and captures the Queen!
+        if (targetBishop.current) targetBishop.current.visible = false;
+        const u = smooth(clamp01((t - 1.95) / 0.8));
+        targetPos.lerpVectors(pos_bishop, pos_queen, u);
+        lift = Math.sin(Math.PI * u) * 0.45;
         tiltZ = -Math.sin(Math.PI * u) * 0.12;
+
+        if (u < 0.65) {
+          weights.bishop = 1;
+          if (targetQueen.current) {
+            targetQueen.current.position.copy(pos_queen);
+            targetQueen.current.scale.setScalar(0.8);
+            targetQueen.current.rotation.set(0, 0, 0);
+            targetQueen.current.visible = true;
+          }
+        } else {
+          // Impact! Target Queen gets knocked off
+          const hit = smooth(clamp01((u - 0.65) / 0.35));
+          if (targetQueen.current) {
+            targetQueen.current.position.set(pos_queen.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.3);
+            targetQueen.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
+            targetQueen.current.scale.setScalar(0.8 * Math.max(0, 1 - hit));
+            targetQueen.current.visible = hit < 0.98;
+          }
+          weights.bishop = 1 - hit;
+          weights.queen = hit;
+        }
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, u < 0.65 ? "bishop" : "queen");
+      } else if (t < 3.25) {
+        // Queen crowned at [7, 4]
+        if (targetQueen.current) targetQueen.current.visible = false;
+        targetPos.copy(pos_queen);
+        lift = 0;
+        weights.queen = 1;
+        spin.current += dt * 1.5;
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, "queen");
+      } else if (t <= 4.15) {
+        // Queen slides across and zooms in, going straight to the 1st page pawn!
+        if (targetQueen.current) targetQueen.current.visible = false;
+        const u = smooth(clamp01((t - 3.25) / 0.9));
+        targetPos.lerpVectors(pos_queen, pos_origin, u);
+        lift = Math.sin(Math.PI * u) * 0.5;
+        tiltZ = -(pos_origin.x - pos_queen.x) * 0.08 * Math.sin(Math.PI * u);
+        tiltX = (pos_origin.z - pos_queen.z) * 0.08 * Math.sin(Math.PI * u);
 
         camPos.lerpVectors(centerCam, heroCam, u);
         lookPos.lerpVectors(centerLook, heroLook, u);
 
         if (u < 0.45) {
-          weights.king = 1;
+          weights.queen = 1;
         } else {
           const m = smooth(clamp01((u - 0.45) / 0.45));
-          weights.king = 1 - m;
+          weights.queen = 1 - m;
           weights.pawn = m;
         }
-        introStore.updateProgress(progress, u < 0.55 ? "king" : "pawn", "FIXING · e2", "Landing at Origin Pawn");
+        introStore.updateProgress(progress, u < 0.55 ? "queen" : "pawn");
       } else {
-        // Completion
-        targetPos.copy(pos_e2);
+        // Complete
+        targetPos.copy(pos_origin);
         weights.pawn = 1;
         camPos.copy(heroCam);
         lookPos.copy(heroLook);
@@ -296,7 +390,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       g.position.y = damp(g.position.y, BOARD_TOP + lift, 10, dt);
       g.rotation.z = damp(g.rotation.z, tiltZ, 6, dt);
       g.rotation.x = damp(g.rotation.x, tiltX, 6, dt);
-      if (t >= 2.7 && t < 3.3) {
+      if (t >= 2.75 && t < 3.25) {
         g.rotation.y = Math.sin(spin.current) * 0.22;
       } else {
         spin.current += dt;
@@ -327,15 +421,19 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       }
 
       // Lighting & atmosphere during intro
-      const warmUp = smooth(clamp01((t - 3.3) / 0.8));
+      const warmUp = smooth(clamp01((t - 3.25) / 0.9));
       fog.current.color.lerp(warmUp > 0.5 ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
-      key.current.intensity = damp(key.current.intensity, (140 + (weights.king > 0 ? 30 : 0)) * (1 + warmUp * 0.15), 4, dt);
+      key.current.intensity = damp(key.current.intensity, 145 * (1 + warmUp * 0.15), 4, dt);
       rim.current.intensity = damp(rim.current.intensity, 2.5, 4, dt);
-      ambient.current.intensity = damp(ambient.current.intensity, 0.15 + warmUp * 0.2, 4, dt);
+      ambient.current.intensity = damp(ambient.current.intensity, 0.18 + warmUp * 0.2, 4, dt);
       fog.current.far = damp(fog.current.far, POSES.origin.fogFar, 3, dt);
       stones.current.visible = false;
       return;
     }
+
+    if (targetKnight.current) targetKnight.current.visible = false;
+    if (targetBishop.current) targetBishop.current.visible = false;
+    if (targetQueen.current) targetQueen.current.visible = false;
 
     const { from, to, t } = pose();
     const a = squareToWorld(from.square);
@@ -457,6 +555,17 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         <group ref={(n) => void (kinds.current.king = n)} scale={0} visible={false}>
           <King material={gold} />
         </group>
+      </group>
+
+      {/* Target pieces waiting on the board for the intro horizontal captures */}
+      <group ref={targetKnight} position={squareToWorld([3, 4])} scale={0.85}>
+        <Knight material={obsidian} />
+      </group>
+      <group ref={targetBishop} position={squareToWorld([5, 4])} scale={0.8}>
+        <Bishop material={obsidian} />
+      </group>
+      <group ref={targetQueen} position={squareToWorld([7, 4])} scale={0.8}>
+        <Queen material={obsidian} />
       </group>
 
       {/* Angular stone around the board */}
