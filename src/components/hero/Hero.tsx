@@ -3,11 +3,13 @@
 import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 import { profile } from "@/data/profile";
 import { FadeUp, SplitWords } from "../motion/Reveal";
+import { useIntroStore } from "../scene/introStore";
 
 // Hero: one full screen on the page's centred grid. The name sits low on the left, the gold
 // pawn owns the right half, and a single row under a hairline holds the line about the work,
 // the buttons and three quick facts. Nothing else, so the first screen stays calm.
 export function Hero() {
+  const { isCompleted } = useIntroStore();
   // The name fades out by window scroll in pixels (the hero is always the top of the page).
   // The buttons and facts below stay crisp so they can still be read and used.
   const { scrollY } = useScroll();
@@ -39,7 +41,7 @@ export function Hero() {
         {/* The name sits low, just above the hairline, so name and board fill the top three
             quarters of the screen and the details sit below. */}
         <motion.div style={{ opacity, y, filter }} className="flex flex-1 flex-col justify-end pt-10 pb-10 sm:pb-12">
-          <div className="relative">
+          <div key={isCompleted ? "hero-revealed" : "hero-intro"} className="relative">
             {/* Portrait screens: the board fades out just above the text. */}
             <div aria-hidden="true" className="hero-fade-text pointer-events-none absolute inset-x-[-50vw] -top-20 -z-10 h-[200vh]" />
             <FadeUp immediate className="flex flex-wrap items-center gap-x-3 gap-y-2">
