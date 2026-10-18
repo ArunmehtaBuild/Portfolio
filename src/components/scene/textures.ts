@@ -50,7 +50,7 @@ export function contactShadowTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas);
 }
 
-/** An 8×8 board in two tones of terrazzo, speckled across both, for the chessboard slab. */
+/** An 8×8 luxury grandmaster board in warm alabaster and smoked obsidian with double gold inlay. */
 export function boardTexture(): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement("canvas");
@@ -59,25 +59,68 @@ export function boardTexture(): THREE.CanvasTexture {
   let s = 7 * 9301 + 49297;
   const rand = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   const cell = size / 8;
+
+  // Background frame
+  ctx.fillStyle = "#12141a";
+  ctx.fillRect(0, 0, size, size);
+
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      ctx.fillStyle = (r + c) % 2 ? "#101115" : "#2a2c33";
-      ctx.fillRect(c * cell, r * cell, cell, cell);
+      const isDark = (r + c) % 2 !== 0;
+      const x = c * cell;
+      const y = r * cell;
+
+      if (isDark) {
+        // Deep smoked obsidian square with subtle dark slate gradient
+        const g = ctx.createLinearGradient(x, y, x + cell, y + cell);
+        g.addColorStop(0, "#1c1f28");
+        g.addColorStop(1, "#12141b");
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, cell, cell);
+
+        // Subtle polished stone micro-mottling
+        ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+        for (let i = 0; i < 45; i++) {
+          ctx.beginPath();
+          ctx.arc(x + rand() * cell, y + rand() * cell, rand() * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Warm alabaster cream marble square with subtle warm depth
+        const g = ctx.createLinearGradient(x, y, x + cell, y + cell);
+        g.addColorStop(0, "#eee6d8");
+        g.addColorStop(0.5, "#e5dcce");
+        g.addColorStop(1, "#ded3c2");
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, cell, cell);
+
+        // Subtle natural ivory travertine grain
+        ctx.fillStyle = "rgba(165, 135, 100, 0.07)";
+        for (let i = 0; i < 55; i++) {
+          ctx.beginPath();
+          ctx.arc(x + rand() * cell, y + rand() * cell, rand() * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Fine perimeter bevel line inside each individual square
+      ctx.strokeStyle = isDark ? "rgba(0, 0, 0, 0.4)" : "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
     }
   }
-  for (let i = 0; i < 4200; i++) {
-    ctx.fillStyle = `rgba(225, 228, 232, ${0.25 + rand() * 0.55})`;
-    const r = rand() < 0.93 ? 0.7 + rand() * 1 : 1.8 + rand() * 1.6;
-    ctx.beginPath();
-    ctx.arc(rand() * size, rand() * size, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // A thin gold inlay around the playing area.
-  ctx.strokeStyle = "rgba(240, 190, 80, 0.55)";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, size - 6, size - 6);
+
+  // Double gold inlay border framing the playing field
+  ctx.strokeStyle = "rgba(224, 175, 62, 0.85)";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(5, 5, size - 10, size - 10);
+
+  ctx.strokeStyle = "rgba(245, 215, 120, 0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(12, 12, size - 24, size - 24);
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   return texture;
 }
