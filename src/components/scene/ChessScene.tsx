@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { introStore } from "./introStore";
 import { Bishop, King, Knight, Pawn, Queen, useGold } from "./pieces";
-import { boardTexture, contactShadowTexture, stoneTexture } from "./textures";
+import { boardTexture, contactShadowTexture, introBoardTexture, stoneTexture } from "./textures";
 
 /**
  * A gold chess piece travels across a terrazzo board as you scroll the home page:
@@ -108,31 +108,58 @@ function Stone({ points, depth, position, rotation, map }: { points: [number, nu
   );
 }
 
-function Board() {
-  const top = useMemo(() => boardTexture(), []);
+function Board({ introBoardRef }: { introBoardRef: React.Ref<THREE.Group> }) {
+  const originalTop = useMemo(() => boardTexture(), []);
+  const introTop = useMemo(() => introBoardTexture(), []);
   const side = useMemo(() => stoneTexture(4), []);
-  const materials = useMemo(() => {
-    // Sleek smoked ebony / dark bronze rim for the board slab frame
+
+  const originalMaterials = useMemo(() => {
+    // Original terrazzo chessboard slab for the complete portfolio page
+    const edge = new THREE.MeshStandardMaterial({ map: side, roughness: 0.9, color: "#c9ccd3" });
+    const face = new THREE.MeshStandardMaterial({ map: originalTop, roughness: 0.62, metalness: 0.08 });
+    // Box faces: +x, -x, +y (top), -y, +z, -z
+    return [edge, edge, face, edge, edge, edge];
+  }, [originalTop, side]);
+
+  const introMaterials = useMemo(() => {
+    // Starting animation luxury grandmaster board slab (smoked ebony & alabaster/obsidian)
     const edge = new THREE.MeshStandardMaterial({
       map: side,
       roughness: 0.35,
       metalness: 0.65,
       color: "#181b22",
+      transparent: true,
+      opacity: 1,
     });
-    // Polished satin luxury grandmaster playing surface
     const face = new THREE.MeshStandardMaterial({
-      map: top,
+      map: introTop,
       roughness: 0.38,
       metalness: 0.16,
+      transparent: true,
+      opacity: 1,
     });
-    // Box faces: +x, -x, +y (top), -y, +z, -z
     return [edge, edge, face, edge, edge, edge];
-  }, [top, side]);
+  }, [introTop, side]);
+
   return (
     <group>
-      <mesh position={BOARD} material={materials} receiveShadow castShadow>
+      {/* The original terrazzo chessboard for the complete portfolio page */}
+      <mesh position={BOARD} material={originalMaterials} receiveShadow castShadow>
         <boxGeometry args={[SQUARE * 8 + 0.3, 0.4, SQUARE * 8 + 0.3]} />
       </mesh>
+
+      {/* The starting animation luxury chessboard overlay */}
+      <group ref={introBoardRef}>
+        <mesh
+          position={BOARD}
+          material={introMaterials}
+          receiveShadow
+          castShadow
+          renderOrder={1}
+        >
+          <boxGeometry args={[SQUARE * 8 + 0.302, 0.402, SQUARE * 8 + 0.302]} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -175,6 +202,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const targetKnight = useRef<THREE.Group>(null!);
   const targetBishop = useRef<THREE.Group>(null!);
   const targetQueen = useRef<THREE.Group>(null!);
+  const introBoard = useRef<THREE.Group>(null!);
   const stones = useRef<THREE.Group>(null!);
   const key = useRef<THREE.SpotLight>(null!);
   const rim = useRef<THREE.DirectionalLight>(null!);
@@ -287,6 +315,10 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         // Initial setup on centered board
         targetPos.copy(pos_pawn_start);
         weights.pawn = 1;
+        if (introBoard.current) {
+          introBoard.current.visible = true;
+          setGroupOpacity(introBoard.current, 1.0);
+        }
         setGroupOpacity(targetKnight.current, 1.0);
         setGroupOpacity(targetBishop.current, 0.55); // Visible translucent waiting piece
         setGroupOpacity(targetQueen.current, 0.45);  // Visible translucent waiting piece
@@ -457,6 +489,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         // Zoom piece scale from miniature intro scale up to hero scale
         pieceTargetScale = lerp(introScale, heroScale, u);
 
+        // Smoothly fade out intro board overlay to reveal original portfolio terrazzo board
+        if (introBoard.current) {
+          const introFade = 1 - u;
+          introBoard.current.visible = introFade > 0.005;
+          setGroupOpacity(introBoard.current, introFade);
+        }
+
         if (u < 0.45) {
           weights.queen = 1;
         } else {
@@ -466,12 +505,15 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         }
         introStore.updateProgress(progress, u < 0.55 ? "queen" : "pawn");
       } else {
-        // Complete
+        // Complete: original previous chessboard takes over the complete portfolio page
         targetPos.copy(pos_origin);
         weights.pawn = 1;
         camPos.copy(heroCam);
         lookPos.copy(heroLook);
         pieceTargetScale = heroScale;
+        if (introBoard.current) {
+          introBoard.current.visible = false;
+        }
         introStore.completeIntro();
       }
 
@@ -523,6 +565,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       return;
     }
 
+    if (introBoard.current) introBoard.current.visible = false;
     if (targetKnight.current) targetKnight.current.visible = false;
     if (targetBishop.current) targetBishop.current.visible = false;
     if (targetQueen.current) targetQueen.current.visible = false;
@@ -624,8 +667,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       />
       <directionalLight ref={rim} position={[6, 3, -5]} intensity={2} color="#8fb7ff" />
 
-      <Board />
-      <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={1}>
+      <Board introBoardRef={introBoard} />
+      <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={2}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0.75} />
       </mesh>
