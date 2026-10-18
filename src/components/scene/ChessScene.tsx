@@ -4,7 +4,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Bishop, Knight, Pawn, Queen, useGold } from "./pieces";
+import { introStore } from "./introStore";
+import { Bishop, King, Knight, Pawn, Queen, useGold } from "./pieces";
 import { boardTexture, contactShadowTexture, stoneTexture } from "./textures";
 
 /**
@@ -14,7 +15,7 @@ import { boardTexture, contactShadowTexture, stoneTexture } from "./textures";
  * Every move lifts the piece in an arc; piece changes happen mid-air. All of it is
  * scrubbed by scroll position, so scrolling back replays it in reverse.
  */
-type PieceKind = "pawn" | "knight" | "bishop" | "queen";
+type PieceKind = "pawn" | "knight" | "bishop" | "queen" | "king";
 
 interface Pose {
   piece: PieceKind;
@@ -43,10 +44,10 @@ const POSES: Record<string, Pose> = {
   contact: { piece: "queen", square: [3, 4], camera: [-0.6, 1.4, 7.4], aim: [-1.7, 0.85], light: 0.95, fogFar: 24 },
 };
 
-const KINDS: PieceKind[] = ["pawn", "knight", "bishop", "queen"];
+const KINDS: PieceKind[] = ["pawn", "knight", "bishop", "queen", "king"];
 // The knight is the only asymmetric piece: turn it to face left, toward the text, so the
 // camera sees its profile rather than its mane.
-const FACING: Record<PieceKind, number> = { pawn: 0, knight: Math.PI, bishop: 0, queen: 0 };
+const FACING: Record<PieceKind, number> = { pawn: 0, knight: Math.PI, bishop: 0, queen: 0, king: 0 };
 const SQUARE = 0.8;
 const BOARD = new THREE.Vector3(1.6, -0.75, -0.6);
 const BOARD_TOP = BOARD.y + 0.2;
@@ -142,7 +143,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const piece = useRef<THREE.Group>(null!);
   const shadow = useRef<THREE.Mesh>(null!);
   const shadowMap = useMemo(() => contactShadowTexture(), []);
-  const kinds = useRef<Record<PieceKind, THREE.Group | null>>({ pawn: null, knight: null, bishop: null, queen: null });
+  const kinds = useRef<Record<PieceKind, THREE.Group | null>>({ pawn: null, knight: null, bishop: null, queen: null, king: null });
   const stones = useRef<THREE.Group>(null!);
   const key = useRef<THREE.SpotLight>(null!);
   const rim = useRef<THREE.DirectionalLight>(null!);
@@ -151,11 +152,191 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const look = useRef(new THREE.Vector3());
   const spin = useRef(0);
   const stoneFade = useRef(0);
+  const introTime = useRef(0);
   const pose = usePoseFromScroll(order);
   const gold = useGold();
   const terrazzo = useMemo(() => [stoneTexture(1), stoneTexture(2), stoneTexture(3)], []);
 
   useFrame(({ camera, size }, dt) => {
+    const store = introStore.getState();
+    if (store.isActive) {
+      introTime.current += dt;
+      const t = introTime.current;
+      const progress = clamp01(t / 4.1);
+
+      const pos_e2 = squareToWorld([4, 2]);
+      const pos_e4 = squareToWorld([4, 4]);
+      const pos_f6 = squareToWorld([5, 6]);
+      const pos_c3 = squareToWorld([2, 3]);
+
+      // Center camera & look
+      const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.45, BOARD.z);
+      const centerCam = new THREE.Vector3(
+        BOARD.x,
+        BOARD_TOP + (mobile ? 4.8 : 3.5),
+        BOARD.z + (mobile ? 6.5 : 5.2)
+      );
+
+      // Hero camera & look
+      const originPose = POSES.origin;
+      const phoneAim = (p: Pose) => p.phoneAim ?? [-1.15, -2.25];
+      const originAim = mobile ? phoneAim(originPose) : originPose.aim;
+      const heroLook = new THREE.Vector3(
+        pos_e2.x + originAim[0],
+        BOARD_TOP + (mobile ? 1 : 0.72) + originAim[1],
+        pos_e2.z
+      );
+      const zoom = mobile ? (originPose.phone ?? 1.25) : 1;
+      const raise = mobile ? (originPose.phoneLift ?? 2.4) : 0;
+      const fit = mobile ? 1 : Math.max(1, 1.6 / (size.width / size.height));
+      const heroCam = new THREE.Vector3(
+        heroLook.x + originPose.camera[0] * zoom * fit,
+        heroLook.y + originPose.camera[1] * fit + raise,
+        heroLook.z + originPose.camera[2] * zoom * fit
+      );
+
+      const targetPos = new THREE.Vector3();
+      let lift = 0;
+      let tiltZ = 0;
+      let tiltX = 0;
+      const camPos = new THREE.Vector3();
+      const lookPos = new THREE.Vector3();
+      const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
+
+      if (t < 1.1) {
+        // Move 1: Pawn advances from e2 to e4
+        const u = smooth(clamp01((t - 0.2) / 0.85));
+        targetPos.lerpVectors(pos_e2, pos_e4, u);
+        lift = Math.sin(Math.PI * u) * 0.85;
+        tiltX = Math.sin(Math.PI * u) * 0.08;
+        if (u < 0.6) {
+          weights.pawn = 1;
+        } else {
+          const m = smooth(clamp01((u - 0.6) / 0.4));
+          weights.pawn = 1 - m;
+          weights.knight = m;
+        }
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, "pawn", "1. e2 → e4", "Pawn Advances");
+      } else if (t < 1.9) {
+        // Move 2: Knight leaps from e4 to f6
+        const u = smooth(clamp01((t - 1.1) / 0.75));
+        targetPos.lerpVectors(pos_e4, pos_f6, u);
+        lift = Math.sin(Math.PI * u) * 1.35;
+        tiltX = Math.sin(Math.PI * u) * 0.2;
+        tiltZ = -Math.sin(Math.PI * u) * 0.12;
+        if (u < 0.6) {
+          weights.knight = 1;
+        } else {
+          const m = smooth(clamp01((u - 0.6) / 0.4));
+          weights.knight = 1 - m;
+          weights.bishop = m;
+        }
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, "knight", "2. ♘f6", "Knight's Leap");
+      } else if (t < 2.7) {
+        // Move 3: Bishop diagonal slide from f6 to c3
+        const u = smooth(clamp01((t - 1.9) / 0.75));
+        targetPos.lerpVectors(pos_f6, pos_c3, u);
+        lift = Math.sin(Math.PI * u) * 0.6;
+        tiltZ = Math.sin(Math.PI * u) * 0.14;
+        tiltX = -Math.sin(Math.PI * u) * 0.1;
+        if (u < 0.6) {
+          weights.bishop = 1;
+        } else {
+          const m = smooth(clamp01((u - 0.6) / 0.4));
+          weights.bishop = 1 - m;
+          weights.king = m;
+        }
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, "bishop", "3. ♗c3", "Bishop Cuts Diagonal");
+      } else if (t < 3.3) {
+        // Move 4: King Presentation
+        targetPos.copy(pos_c3);
+        lift = 0;
+        weights.king = 1;
+        spin.current += dt * 1.8;
+        camPos.copy(centerCam);
+        lookPos.copy(centerLook);
+        introStore.updateProgress(progress, "king", "4. ♔d4 · ROYAL ADVANCE", "The Sovereign King");
+      } else if (t <= 4.1) {
+        // Move 5: The King slides and zooms in, fixing at 1st page's pawn!
+        const u = smooth(clamp01((t - 3.3) / 0.8));
+        targetPos.lerpVectors(pos_c3, pos_e2, u);
+        lift = Math.sin(Math.PI * u) * 0.55;
+        tiltZ = -Math.sin(Math.PI * u) * 0.12;
+
+        camPos.lerpVectors(centerCam, heroCam, u);
+        lookPos.lerpVectors(centerLook, heroLook, u);
+
+        if (u < 0.45) {
+          weights.king = 1;
+        } else {
+          const m = smooth(clamp01((u - 0.45) / 0.45));
+          weights.king = 1 - m;
+          weights.pawn = m;
+        }
+        introStore.updateProgress(progress, u < 0.55 ? "king" : "pawn", "FIXING · e2", "Landing at Origin Pawn");
+      } else {
+        // Completion
+        targetPos.copy(pos_e2);
+        weights.pawn = 1;
+        camPos.copy(heroCam);
+        lookPos.copy(heroLook);
+        introStore.completeIntro();
+      }
+
+      // Physics damping & application
+      const g = piece.current;
+      g.position.x = damp(g.position.x, targetPos.x, 8, dt);
+      g.position.z = damp(g.position.z, targetPos.z, 8, dt);
+      g.position.y = damp(g.position.y, BOARD_TOP + lift, 10, dt);
+      g.rotation.z = damp(g.rotation.z, tiltZ, 6, dt);
+      g.rotation.x = damp(g.rotation.x, tiltX, 6, dt);
+      if (t >= 2.7 && t < 3.3) {
+        g.rotation.y = Math.sin(spin.current) * 0.22;
+      } else {
+        spin.current += dt;
+        g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
+      }
+      g.scale.setScalar(damp(g.scale.x, mobile ? 0.42 : 0.8, 6, dt));
+
+      // Contact shadow
+      const height = g.position.y - BOARD_TOP;
+      shadow.current.position.set(g.position.x, BOARD_TOP + 0.004, g.position.z);
+      shadow.current.scale.setScalar(g.scale.x * (1.9 - Math.min(height, 1) * 0.6));
+      (shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.75 * Math.max(0, 1 - height * 0.9);
+
+      // Camera & Aim
+      look.current.set(damp(look.current.x, lookPos.x, 6, dt), damp(look.current.y, lookPos.y, 6, dt), damp(look.current.z, lookPos.z, 6, dt));
+      camera.position.set(damp(camera.position.x, camPos.x, 6, dt), damp(camera.position.y, camPos.y, 6, dt), damp(camera.position.z, camPos.z, 6, dt));
+      camera.lookAt(look.current);
+
+      // Piece weights
+      for (const kind of KINDS) {
+        const node = kinds.current[kind];
+        if (!node) continue;
+        const w = weights[kind];
+        const s = damp(node.scale.x, w, 12, dt);
+        node.scale.setScalar(s);
+        node.visible = s > 0.01;
+        node.rotation.y = FACING[kind] + (1 - w) * 2.4;
+      }
+
+      // Lighting & atmosphere during intro
+      const warmUp = smooth(clamp01((t - 3.3) / 0.8));
+      fog.current.color.lerp(warmUp > 0.5 ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
+      key.current.intensity = damp(key.current.intensity, (140 + (weights.king > 0 ? 30 : 0)) * (1 + warmUp * 0.15), 4, dt);
+      rim.current.intensity = damp(rim.current.intensity, 2.5, 4, dt);
+      ambient.current.intensity = damp(ambient.current.intensity, 0.15 + warmUp * 0.2, 4, dt);
+      fog.current.far = damp(fog.current.far, POSES.origin.fogFar, 3, dt);
+      stones.current.visible = false;
+      return;
+    }
+
     const { from, to, t } = pose();
     const a = squareToWorld(from.square);
     const b = squareToWorld(to.square);
@@ -259,7 +440,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0.75} />
       </mesh>
 
-      {/* The travelling piece: all four live here; only the active one has scale */}
+      {/* The travelling piece: all pieces live here; only the active one has scale */}
       <group ref={piece} position={start}>
         <group ref={(n) => void (kinds.current.pawn = n)}>
           <Pawn material={gold} />
@@ -272,6 +453,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         </group>
         <group ref={(n) => void (kinds.current.queen = n)} scale={0} visible={false}>
           <Queen material={gold} />
+        </group>
+        <group ref={(n) => void (kinds.current.king = n)} scale={0} visible={false}>
+          <King material={gold} />
         </group>
       </group>
 
