@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
+import { introStore } from "../scene/introStore";
 import { useActiveStop } from "./ActiveStop";
 import { Logo } from "./Logo";
 
@@ -39,6 +40,18 @@ export function SiteHeader() {
               <span className="relative">{stop.label}</span>
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "instant" });
+              introStore.replayIntro();
+            }}
+            title="Replay chess intro animation"
+            className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[0.66rem] tracking-[0.08em] text-muted uppercase transition-all hover:border-accent hover:text-fg hover:bg-card active:scale-95 cursor-pointer"
+          >
+            <span className="text-[0.72rem] leading-none text-accent">↺</span>
+            <span>Intro</span>
+          </button>
         </nav>
 
         {/* Phones: the current section's name instead of the full nav. */}
