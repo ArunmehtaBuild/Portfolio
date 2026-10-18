@@ -50,6 +50,55 @@ export function contactShadowTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas);
 }
 
+/** A sleek concentric orbital loader halo texture that pulses and rotates on the board surface. */
+export function loaderHaloTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const center = size / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  // Soft inner radiant glow
+  const g = ctx.createRadialGradient(center, center, 0, center, center, size * 0.46);
+  g.addColorStop(0, "rgba(245, 215, 120, 0.55)");
+  g.addColorStop(0.35, "rgba(224, 175, 62, 0.35)");
+  g.addColorStop(0.7, "rgba(224, 175, 62, 0.12)");
+  g.addColorStop(1, "rgba(224, 175, 62, 0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(center, center, size * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Solid fine primary circle
+  ctx.strokeStyle = "rgba(255, 230, 150, 0.9)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(center, center, size * 0.34, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Segmented / orbital loading ticks on the outer perimeter
+  ctx.strokeStyle = "rgba(224, 175, 62, 0.8)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 12]);
+  ctx.beginPath();
+  ctx.arc(center, center, size * 0.42, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Fine inner reticle ring
+  ctx.strokeStyle = "rgba(255, 240, 180, 0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.arc(center, center, size * 0.24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 /** An 8×8 board in two tones of terrazzo, speckled across both, for the portfolio chessboard slab. */
 export function boardTexture(): THREE.CanvasTexture {
   const size = 1024;
