@@ -233,12 +233,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([2, 3]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Very small, compact centered camera framing (~1/5 of the screen)
+      // Clear, centered camera framing (~1/4 to 1/5 of the screen)
       const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.1, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 14.0 : 11.5),
-        BOARD.z + (mobile ? 21.0 : 17.5)
+        BOARD_TOP + (mobile ? 7.6 : 6.0),
+        BOARD.z + (mobile ? 10.8 : 8.8)
       );
 
       // Hero origin camera & look
@@ -267,8 +267,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const lookPos = new THREE.Vector3();
       const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
 
-      // Miniature piece scale during intro so the board never looks crowded
-      const introScale = mobile ? 0.32 : 0.52;
+      // Balanced piece scale during intro so piece details are sharp and clear
+      const introScale = mobile ? 0.45 : 0.68;
       const heroScale = mobile ? 0.42 : 0.8;
       let pieceTargetScale = introScale;
 
@@ -501,13 +501,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         node.rotation.y = FACING[kind] + (1 - w) * 2.4;
       }
 
-      // Lighting & atmosphere during intro
-      const warmUp = smooth(clamp01((t - 3.25) / 0.9));
-      fog.current.color.lerp(warmUp > 0.5 ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
-      key.current.intensity = damp(key.current.intensity, 145 * (1 + warmUp * 0.15), 4, dt);
-      rim.current.intensity = damp(rim.current.intensity, 2.5, 4, dt);
-      ambient.current.intensity = damp(ambient.current.intensity, 0.18 + warmUp * 0.2, 4, dt);
-      fog.current.far = damp(fog.current.far, POSES.origin.fogFar, 3, dt);
+      // Lighting & atmosphere during intro: warm, crisp, luminous ivory gallery lighting
+      fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * dt));
+      fog.current.near = damp(fog.current.near, 4, 4, dt);
+      fog.current.far = damp(fog.current.far, 45, 4, dt);
+      key.current.intensity = damp(key.current.intensity, 180, 4, dt);
+      rim.current.intensity = damp(rim.current.intensity, 3.2, 4, dt);
+      ambient.current.intensity = damp(ambient.current.intensity, 0.72, 4, dt);
       stones.current.visible = false;
       return;
     }
