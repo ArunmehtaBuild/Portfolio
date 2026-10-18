@@ -181,13 +181,15 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const t = introTime.current;
       const progress = clamp01(t / 4.15);
 
-      // Horizontal capture sequence across rank 4:
-      // Pawn starts at [1, 4] -> takes Knight at [3, 4] -> takes Bishop at [5, 4] -> takes Queen at [7, 4]
-      // Then Queen slides across to origin square [4, 2] (e2) and morphs to Pawn!
-      const pos_pawn_start = squareToWorld([1, 4]);
-      const pos_knight = squareToWorld([3, 4]);
-      const pos_bishop = squareToWorld([5, 4]);
-      const pos_queen = squareToWorld([7, 4]);
+      // Authentic chess moves and tactical captures:
+      // 1. Pawn starts on e4 [4, 4] and captures Knight on d5 [3, 5] diagonally (exd5)
+      // 2. Knight on d5 [3, 5] jumps in an authentic L-shape to capture Bishop on f6 [5, 6] (Nxf6)
+      // 3. Bishop on f6 [5, 6] slices along the 45-degree diagonal to capture Queen on c3 [2, 3] (Bxc3)
+      // 4. Queen slides from c3 [2, 3] across to e2 [4, 2] (hero origin), camera zooms in, and morphs into Pawn!
+      const pos_pawn_start = squareToWorld([4, 4]);
+      const pos_knight = squareToWorld([3, 5]);
+      const pos_bishop = squareToWorld([5, 6]);
+      const pos_queen = squareToWorld([2, 3]);
       const pos_origin = squareToWorld([4, 2]);
 
       // Very small, compact centered camera framing (~1/5 of the screen)
@@ -255,27 +257,28 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "pawn");
       } else if (t < 1.15) {
-        // Move 1: Pawn horizontally advances and captures the Knight!
+        // Move 1: Pawn captures Knight diagonally (exd5)
         const u = smooth(clamp01((t - 0.3) / 0.85));
         targetPos.lerpVectors(pos_pawn_start, pos_knight, u);
         lift = Math.sin(Math.PI * u) * 0.55;
         tiltZ = -Math.sin(Math.PI * u) * 0.08;
+        tiltX = Math.sin(Math.PI * u) * 0.08;
 
         if (u < 0.65) {
           weights.pawn = 1;
           if (targetKnight.current) {
             targetKnight.current.position.copy(pos_knight);
-            targetKnight.current.scale.setScalar(0.85);
+            targetKnight.current.scale.setScalar(introScale * 0.95);
             targetKnight.current.rotation.set(0, 0, 0);
             targetKnight.current.visible = true;
           }
         } else {
-          // Impact! Target Knight gets knocked off
+          // Impact! Target Knight gets knocked off the board
           const hit = smooth(clamp01((u - 0.65) / 0.35));
           if (targetKnight.current) {
-            targetKnight.current.position.set(pos_knight.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_knight.z - hit * 0.3);
-            targetKnight.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
-            targetKnight.current.scale.setScalar(0.85 * Math.max(0, 1 - hit));
+            targetKnight.current.position.set(pos_knight.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_knight.z + hit * 0.45);
+            targetKnight.current.rotation.set(hit * 0.6, 0, hit * 1.9);
+            targetKnight.current.scale.setScalar(introScale * 0.95 * Math.max(0, 1 - hit));
             targetKnight.current.visible = hit < 0.98;
           }
           weights.pawn = 1 - hit;
@@ -287,28 +290,34 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "pawn" : "knight");
       } else if (t < 1.95) {
-        // Move 2: Knight horizontally leaps and captures the Bishop!
+        // Move 2: Knight leaps in an authentic L-shape and captures the Bishop on f6 (Nxf6)
         if (targetKnight.current) targetKnight.current.visible = false;
         const u = smooth(clamp01((t - 1.15) / 0.8));
-        targetPos.lerpVectors(pos_knight, pos_bishop, u);
-        lift = Math.sin(Math.PI * u) * 1.15;
+
+        // Authentic L-shaped trajectory in 3D: moves along X, then hooks along Z
+        const ux = smooth(clamp01(u * 1.25));
+        const uz = smooth(clamp01((u - 0.2) / 0.8));
+        targetPos.x = lerp(pos_knight.x, pos_bishop.x, ux);
+        targetPos.z = lerp(pos_knight.z, pos_bishop.z, uz);
+        lift = Math.sin(Math.PI * u) * 1.25;
+        tiltX = Math.sin(Math.PI * u) * 0.18;
         tiltZ = -Math.sin(Math.PI * u) * 0.14;
 
         if (u < 0.65) {
           weights.knight = 1;
           if (targetBishop.current) {
             targetBishop.current.position.copy(pos_bishop);
-            targetBishop.current.scale.setScalar(0.8);
+            targetBishop.current.scale.setScalar(introScale * 0.9);
             targetBishop.current.rotation.set(0, 0, 0);
             targetBishop.current.visible = true;
           }
         } else {
-          // Impact! Target Bishop gets knocked off
+          // Impact! Target Bishop gets knocked off the board
           const hit = smooth(clamp01((u - 0.65) / 0.35));
           if (targetBishop.current) {
-            targetBishop.current.position.set(pos_bishop.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.3);
+            targetBishop.current.position.set(pos_bishop.x + hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.45);
             targetBishop.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
-            targetBishop.current.scale.setScalar(0.8 * Math.max(0, 1 - hit));
+            targetBishop.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetBishop.current.visible = hit < 0.98;
           }
           weights.knight = 1 - hit;
@@ -319,28 +328,29 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "knight" : "bishop");
       } else if (t < 2.75) {
-        // Move 3: Bishop horizontally slides and captures the Queen!
+        // Move 3: Bishop slices along pure 45-degree diagonal to capture Queen on c3 (Bxc3)
         if (targetBishop.current) targetBishop.current.visible = false;
         const u = smooth(clamp01((t - 1.95) / 0.8));
         targetPos.lerpVectors(pos_bishop, pos_queen, u);
         lift = Math.sin(Math.PI * u) * 0.45;
-        tiltZ = -Math.sin(Math.PI * u) * 0.12;
+        tiltZ = Math.sin(Math.PI * u) * 0.12;
+        tiltX = -Math.sin(Math.PI * u) * 0.12;
 
         if (u < 0.65) {
           weights.bishop = 1;
           if (targetQueen.current) {
             targetQueen.current.position.copy(pos_queen);
-            targetQueen.current.scale.setScalar(0.8);
+            targetQueen.current.scale.setScalar(introScale * 0.9);
             targetQueen.current.rotation.set(0, 0, 0);
             targetQueen.current.visible = true;
           }
         } else {
-          // Impact! Target Queen gets knocked off
+          // Impact! Target Queen gets knocked off the board
           const hit = smooth(clamp01((u - 0.65) / 0.35));
           if (targetQueen.current) {
-            targetQueen.current.position.set(pos_queen.x + hit * 0.55, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.3);
-            targetQueen.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
-            targetQueen.current.scale.setScalar(0.8 * Math.max(0, 1 - hit));
+            targetQueen.current.position.set(pos_queen.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.45);
+            targetQueen.current.rotation.set(hit * 0.6, 0, hit * 1.9);
+            targetQueen.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetQueen.current.visible = hit < 0.98;
           }
           weights.bishop = 1 - hit;
@@ -350,7 +360,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "bishop" : "queen");
       } else if (t < 3.25) {
-        // Queen crowned at [7, 4]
+        // Queen crowned at c3 [2, 3]
         if (targetQueen.current) targetQueen.current.visible = false;
         targetPos.copy(pos_queen);
         lift = 0;
@@ -360,7 +370,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "queen");
       } else if (t <= 4.15) {
-        // Queen slides across and zooms in, going straight to the 1st page pawn!
+        // Queen slides across and zooms in, fixing straight to the 1st page pawn at e2!
         if (targetQueen.current) targetQueen.current.visible = false;
         const u = smooth(clamp01((t - 3.25) / 0.9));
         targetPos.lerpVectors(pos_queen, pos_origin, u);
@@ -566,14 +576,14 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         </group>
       </group>
 
-      {/* Target pieces waiting on the board for the intro horizontal captures */}
-      <group ref={targetKnight} position={squareToWorld([3, 4])} scale={0.85}>
+      {/* Target pieces waiting on the board for the authentic chess captures */}
+      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.52}>
         <Knight material={obsidian} />
       </group>
-      <group ref={targetBishop} position={squareToWorld([5, 4])} scale={0.8}>
+      <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.48}>
         <Bishop material={obsidian} />
       </group>
-      <group ref={targetQueen} position={squareToWorld([7, 4])} scale={0.8}>
+      <group ref={targetQueen} position={squareToWorld([2, 3])} scale={0.48}>
         <Queen material={obsidian} />
       </group>
 
