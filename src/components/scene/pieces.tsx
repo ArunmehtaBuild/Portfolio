@@ -152,3 +152,53 @@ export function Knight({ material }: PieceProps) {
     </group>
   );
 }
+
+export function King({ material }: PieceProps) {
+  const body = useMemo(
+    () =>
+      lathe([
+        ...BASE,
+        [0.36, 0.72],
+        [0.28, 1.35],
+        [0.26, 1.76],
+        [0.44, 1.84],
+        [0.46, 1.91],
+        [0.3, 1.98],
+        [0.32, 2.08],
+        [0.48, 2.42],
+        [0.44, 2.46],
+        [0.22, 2.44],
+        [0, 2.44],
+      ]),
+    [],
+  );
+  return (
+    <group>
+      <mesh geometry={body} material={material} castShadow receiveShadow />
+      {/* Flattened dome on top of the crown bowl */}
+      <mesh position={[0, 2.46, 0]} scale={[1, 0.55, 1]} material={material} castShadow>
+        <sphereGeometry args={[0.26, 32, 16]} />
+      </mesh>
+      {/* Central finial collar */}
+      <mesh position={[0, 2.62, 0]} material={material} castShadow>
+        <cylinderGeometry args={[0.07, 0.08, 0.06, 24]} />
+      </mesh>
+      {/* The Staunton King's Cross */}
+      <group position={[0, 2.82, 0]}>
+        {/* Vertical cross stem */}
+        <mesh position={[0, 0, 0]} material={material} castShadow>
+          <boxGeometry args={[0.075, 0.34, 0.055]} />
+        </mesh>
+        {/* Horizontal cross bar */}
+        <mesh position={[0, 0.04, 0]} material={material} castShadow>
+          <boxGeometry args={[0.24, 0.075, 0.055]} />
+        </mesh>
+        {/* Central bead / intersection point */}
+        <mesh position={[0, 0.04, 0]} material={material} castShadow>
+          <sphereGeometry args={[0.052, 16, 12]} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
