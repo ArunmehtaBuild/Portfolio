@@ -233,12 +233,12 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
-      // Clear, centered camera framing (~1/4 to 1/5 of the screen)
+      // Small, compact centered camera framing (~1/5 of the screen)
       const centerLook = new THREE.Vector3(BOARD.x, BOARD_TOP + 0.1, BOARD.z);
       const centerCam = new THREE.Vector3(
         BOARD.x,
-        BOARD_TOP + (mobile ? 7.6 : 6.0),
-        BOARD.z + (mobile ? 10.8 : 8.8)
+        BOARD_TOP + (mobile ? 11.2 : 9.2),
+        BOARD.z + (mobile ? 16.5 : 13.8)
       );
 
       // Hero origin camera & look
@@ -267,8 +267,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const lookPos = new THREE.Vector3();
       const weights: Record<PieceKind, number> = { pawn: 0, knight: 0, bishop: 0, queen: 0, king: 0 };
 
-      // Balanced piece scale during intro so piece details are sharp and clear
-      const introScale = mobile ? 0.45 : 0.68;
+      // Miniature piece scale during intro so pieces have generous spacing on the board
+      const introScale = mobile ? 0.32 : 0.44;
       const heroScale = mobile ? 0.42 : 0.8;
       let pieceTargetScale = introScale;
 
@@ -503,8 +503,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
       // Lighting & atmosphere during intro: warm, crisp, luminous ivory gallery lighting
       fog.current.color.lerp(FOG_IVORY, 1 - Math.exp(-5 * dt));
-      fog.current.near = damp(fog.current.near, 4, 4, dt);
-      fog.current.far = damp(fog.current.far, 45, 4, dt);
+      fog.current.near = damp(fog.current.near, 5, 4, dt);
+      fog.current.far = damp(fog.current.far, 55, 4, dt);
       key.current.intensity = damp(key.current.intensity, 180, 4, dt);
       rim.current.intensity = damp(rim.current.intensity, 3.2, 4, dt);
       ambient.current.intensity = damp(ambient.current.intensity, 0.72, 4, dt);
@@ -639,13 +639,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       </group>
 
       {/* Target pieces waiting on the board for the authentic chess captures */}
-      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.65}>
+      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.44}>
         <Knight material={knightMat} />
       </group>
-      <group ref={targetBishop} position={squareToWorld([4, 7])} scale={0.62}>
+      <group ref={targetBishop} position={squareToWorld([4, 7])} scale={0.41}>
         <Bishop material={bishopMat} />
       </group>
-      <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.64}>
+      <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.43}>
         <Queen material={queenMat} />
       </group>
 
