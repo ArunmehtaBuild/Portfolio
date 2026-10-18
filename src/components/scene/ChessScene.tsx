@@ -222,15 +222,15 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       const t = introTime.current;
       const progress = clamp01(t / 4.15);
 
-      // Authentic chess moves and tactical captures:
-      // 1. Pawn starts on e4 [4, 4] and captures Knight on d5 [3, 5] diagonally (exd5)
-      // 2. Knight on d5 [3, 5] jumps in an authentic L-shape to capture Bishop on f6 [5, 6] (Nxf6)
-      // 3. Bishop on f6 [5, 6] slices along the 45-degree diagonal to capture Queen on c3 [2, 3] (Bxc3)
-      // 4. Queen slides from c3 [2, 3] across to e2 [4, 2] (hero origin), camera zooms in, and morphs into Pawn!
+      // Authentic forward chess moves and tactical captures:
+      // 1. Pawn starts on e4 [4, 4] and captures Knight on d5 [3, 5] diagonally forward (exd5)
+      // 2. Knight on d5 [3, 5] jumps in an authentic forward L-shape to capture Bishop on e7 [4, 7] (Nxe7)
+      // 3. Bishop on e7 [4, 7] slices along the forward diagonal to capture Queen on d8 [3, 8] (Bxd8)
+      // 4. Queen crowned on d8 [3, 8], then slides across to e2 [4, 2] (hero origin) and morphs into Pawn!
       const pos_pawn_start = squareToWorld([4, 4]);
       const pos_knight = squareToWorld([3, 5]);
-      const pos_bishop = squareToWorld([5, 6]);
-      const pos_queen = squareToWorld([2, 3]);
+      const pos_bishop = squareToWorld([4, 7]);
+      const pos_queen = squareToWorld([3, 8]);
       const pos_origin = squareToWorld([4, 2]);
 
       // Clear, centered camera framing (~1/4 to 1/5 of the screen)
@@ -273,7 +273,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       let pieceTargetScale = introScale;
 
       if (t < 0.3) {
-        // Initial setup on miniature center board
+        // Initial setup on centered board
         targetPos.copy(pos_pawn_start);
         weights.pawn = 1;
         setGroupOpacity(targetKnight.current, 0.85);
@@ -302,7 +302,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, "pawn");
       } else if (t < 1.15) {
-        // Move 1: Pawn captures Knight diagonally (exd5)
+        // Move 1: Pawn captures Knight diagonally forward (exd5)
         const u = smooth(clamp01((t - 0.3) / 0.85));
         targetPos.lerpVectors(pos_pawn_start, pos_knight, u);
         lift = Math.sin(Math.PI * u) * 0.55;
@@ -343,18 +343,18 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "pawn" : "knight");
       } else if (t < 1.95) {
-        // Move 2: Knight leaps in an authentic L-shape and captures the Bishop on f6 (Nxf6)
+        // Move 2: Knight leaps in an authentic forward L-shape and captures Bishop on e7 (Nxe7)
         if (targetKnight.current) targetKnight.current.visible = false;
         const u = smooth(clamp01((t - 1.15) / 0.8));
 
-        // Authentic L-shaped trajectory in 3D: moves along X, then hooks along Z
-        const ux = smooth(clamp01(u * 1.25));
-        const uz = smooth(clamp01((u - 0.2) / 0.8));
+        // Authentic L-shaped forward leap: drives 2 squares forward along Z, then hooks along X
+        const uz = smooth(clamp01(u * 1.3));
+        const ux = smooth(clamp01((u - 0.25) / 0.75));
         targetPos.x = lerp(pos_knight.x, pos_bishop.x, ux);
         targetPos.z = lerp(pos_knight.z, pos_bishop.z, uz);
-        lift = Math.sin(Math.PI * u) * 1.25;
+        lift = Math.sin(Math.PI * u) * 1.35;
         tiltX = Math.sin(Math.PI * u) * 0.18;
-        tiltZ = -Math.sin(Math.PI * u) * 0.14;
+        tiltZ = -Math.sin(Math.PI * u) * 0.12;
 
         if (u < 0.65) {
           weights.knight = 1;
@@ -371,7 +371,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           const hit = smooth(clamp01((u - 0.65) / 0.35));
           if (targetBishop.current) {
             targetBishop.current.position.set(pos_bishop.x + hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_bishop.z - hit * 0.45);
-            targetBishop.current.rotation.set(hit * 0.6, 0, -hit * 1.9);
+            targetBishop.current.rotation.set(-hit * 0.8, 0, hit * 1.6);
             targetBishop.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetBishop.current.visible = hit < 0.98;
           }
@@ -387,13 +387,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "knight" : "bishop");
       } else if (t < 2.75) {
-        // Move 3: Bishop slices along pure 45-degree diagonal to capture Queen on c3 (Bxc3)
+        // Move 3: Bishop slices along forward diagonal to capture Queen on d8 (Bxd8)
         if (targetBishop.current) targetBishop.current.visible = false;
         const u = smooth(clamp01((t - 1.95) / 0.8));
         targetPos.lerpVectors(pos_bishop, pos_queen, u);
         lift = Math.sin(Math.PI * u) * 0.45;
-        tiltZ = Math.sin(Math.PI * u) * 0.12;
-        tiltX = -Math.sin(Math.PI * u) * 0.12;
+        tiltZ = Math.sin(Math.PI * u) * 0.1;
+        tiltX = -Math.sin(Math.PI * u) * 0.1;
 
         if (u < 0.65) {
           weights.bishop = 1;
@@ -409,7 +409,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
           const hit = smooth(clamp01((u - 0.65) / 0.35));
           if (targetQueen.current) {
             targetQueen.current.position.set(pos_queen.x - hit * 0.45, BOARD_TOP + hit * 0.2 - hit * hit * 1.8, pos_queen.z - hit * 0.45);
-            targetQueen.current.rotation.set(hit * 0.6, 0, hit * 1.9);
+            targetQueen.current.rotation.set(-hit * 0.8, 0, -hit * 1.6);
             targetQueen.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetQueen.current.visible = hit < 0.98;
           }
@@ -422,7 +422,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         lookPos.copy(centerLook);
         introStore.updateProgress(progress, u < 0.65 ? "bishop" : "queen");
       } else if (t < 3.25) {
-        // Queen crowned at c3 [2, 3]
+        // Queen crowned on 8th rank d8 [3, 8]
         if (targetQueen.current) targetQueen.current.visible = false;
         targetPos.copy(pos_queen);
         lift = 0;
@@ -639,13 +639,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       </group>
 
       {/* Target pieces waiting on the board for the authentic chess captures */}
-      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.52}>
+      <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.65}>
         <Knight material={knightMat} />
       </group>
-      <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.48}>
+      <group ref={targetBishop} position={squareToWorld([4, 7])} scale={0.62}>
         <Bishop material={bishopMat} />
       </group>
-      <group ref={targetQueen} position={squareToWorld([2, 3])} scale={0.48}>
+      <group ref={targetQueen} position={squareToWorld([3, 8])} scale={0.64}>
         <Queen material={queenMat} />
       </group>
 
