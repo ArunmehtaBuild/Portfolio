@@ -139,6 +139,23 @@ function Studio() {
   return <primitive object={env} attach="environment" />;
 }
 
+function setGroupOpacity(group: THREE.Group | null, opacity: number) {
+  if (!group) return;
+  group.traverse((child) => {
+    if (child instanceof THREE.Mesh && child.material) {
+      if (Array.isArray(child.material)) {
+        for (const m of child.material) {
+          m.transparent = true;
+          m.opacity = opacity;
+        }
+      } else {
+        child.material.transparent = true;
+        child.material.opacity = opacity;
+      }
+    }
+  });
+}
+
 function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const piece = useRef<THREE.Group>(null!);
   const shadow = useRef<THREE.Mesh>(null!);
@@ -158,12 +175,36 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const introTime = useRef(0);
   const pose = usePoseFromScroll(order);
   const gold = useGold();
-  const obsidian = useMemo(
+  const knightMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: "#181a20",
         roughness: 0.38,
         metalness: 0.32,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    [],
+  );
+  const bishopMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#181a20",
+        roughness: 0.38,
+        metalness: 0.32,
+        transparent: true,
+        opacity: 0.22,
+      }),
+    [],
+  );
+  const queenMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#181a20",
+        roughness: 0.38,
+        metalness: 0.32,
+        transparent: true,
+        opacity: 0.18,
       }),
     [],
   );
@@ -232,24 +273,28 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       let pieceTargetScale = introScale;
 
       if (t < 0.3) {
-        // Initial setup on small center board
+        // Initial setup on miniature center board
         targetPos.copy(pos_pawn_start);
         weights.pawn = 1;
+        setGroupOpacity(targetKnight.current, 0.85);
+        setGroupOpacity(targetBishop.current, 0.22); // Faded so board is clean
+        setGroupOpacity(targetQueen.current, 0.18);  // Faded so board is clean
+
         if (targetKnight.current) {
           targetKnight.current.position.copy(pos_knight);
-          targetKnight.current.scale.setScalar(0.85);
+          targetKnight.current.scale.setScalar(introScale * 0.95);
           targetKnight.current.rotation.set(0, 0, 0);
           targetKnight.current.visible = true;
         }
         if (targetBishop.current) {
           targetBishop.current.position.copy(pos_bishop);
-          targetBishop.current.scale.setScalar(0.8);
+          targetBishop.current.scale.setScalar(introScale * 0.9);
           targetBishop.current.rotation.set(0, 0, 0);
           targetBishop.current.visible = true;
         }
         if (targetQueen.current) {
           targetQueen.current.position.copy(pos_queen);
-          targetQueen.current.scale.setScalar(0.8);
+          targetQueen.current.scale.setScalar(introScale * 0.9);
           targetQueen.current.rotation.set(0, 0, 0);
           targetQueen.current.visible = true;
         }
@@ -266,6 +311,9 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
         if (u < 0.65) {
           weights.pawn = 1;
+          setGroupOpacity(targetKnight.current, 0.85);
+          setGroupOpacity(targetBishop.current, 0.22);
+          setGroupOpacity(targetQueen.current, 0.18);
           if (targetKnight.current) {
             targetKnight.current.position.copy(pos_knight);
             targetKnight.current.scale.setScalar(introScale * 0.95);
@@ -281,6 +329,11 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
             targetKnight.current.scale.setScalar(introScale * 0.95 * Math.max(0, 1 - hit));
             targetKnight.current.visible = hit < 0.98;
           }
+          setGroupOpacity(targetKnight.current, 0.85 * (1 - hit));
+          // Bishop smoothly illuminates as next target
+          setGroupOpacity(targetBishop.current, lerp(0.22, 0.85, hit));
+          setGroupOpacity(targetQueen.current, 0.18);
+
           weights.pawn = 1 - hit;
           weights.knight = hit;
         }
@@ -305,6 +358,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
         if (u < 0.65) {
           weights.knight = 1;
+          setGroupOpacity(targetBishop.current, 0.85);
+          setGroupOpacity(targetQueen.current, 0.18);
           if (targetBishop.current) {
             targetBishop.current.position.copy(pos_bishop);
             targetBishop.current.scale.setScalar(introScale * 0.9);
@@ -320,6 +375,10 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
             targetBishop.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetBishop.current.visible = hit < 0.98;
           }
+          setGroupOpacity(targetBishop.current, 0.85 * (1 - hit));
+          // Queen smoothly illuminates as final target
+          setGroupOpacity(targetQueen.current, lerp(0.18, 0.85, hit));
+
           weights.knight = 1 - hit;
           weights.bishop = hit;
         }
@@ -338,6 +397,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
         if (u < 0.65) {
           weights.bishop = 1;
+          setGroupOpacity(targetQueen.current, 0.85);
           if (targetQueen.current) {
             targetQueen.current.position.copy(pos_queen);
             targetQueen.current.scale.setScalar(introScale * 0.9);
@@ -353,6 +413,8 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
             targetQueen.current.scale.setScalar(introScale * 0.9 * Math.max(0, 1 - hit));
             targetQueen.current.visible = hit < 0.98;
           }
+          setGroupOpacity(targetQueen.current, 0.85 * (1 - hit));
+
           weights.bishop = 1 - hit;
           weights.queen = hit;
         }
@@ -578,13 +640,13 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
       {/* Target pieces waiting on the board for the authentic chess captures */}
       <group ref={targetKnight} position={squareToWorld([3, 5])} scale={0.52}>
-        <Knight material={obsidian} />
+        <Knight material={knightMat} />
       </group>
       <group ref={targetBishop} position={squareToWorld([5, 6])} scale={0.48}>
-        <Bishop material={obsidian} />
+        <Bishop material={bishopMat} />
       </group>
       <group ref={targetQueen} position={squareToWorld([2, 3])} scale={0.48}>
-        <Queen material={obsidian} />
+        <Queen material={queenMat} />
       </group>
 
       {/* Angular stone around the board */}
