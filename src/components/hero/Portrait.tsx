@@ -69,10 +69,6 @@ export function Portrait() {
           <span key={c} aria-hidden="true" className={`absolute size-5 border-accent ${c}`} />
         ))}
       </motion.div>
-      <figcaption className="label mt-4 flex items-center justify-between gap-4">
-        <span>Fig. 01 · Arun Mehta</span>
-        <span className="text-accent">Director &amp; COO, Nexera</span>
-      </figcaption>
     </motion.figure>
   );
 }
