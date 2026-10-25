@@ -15,17 +15,40 @@ import { stops } from "@/data/atlas";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 
-const personJsonLd = {
+const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  url: siteUrl,
-  email: `mailto:${profile.email}`,
-  jobTitle: "Director & COO",
-  worksFor: { "@type": "Organization", name: "Nexera", url: "https://nexeraofficial.in/" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "Guru Gobind Singh Indraprastha University" },
-  address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
-  sameAs: profile.links.map((l) => l.href),
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Arun Mehta · Engineering Portfolio",
+      description: "Backend services, ML inference APIs, and systems engineering by Arun Mehta.",
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: profile.name,
+      url: siteUrl,
+      email: `mailto:${profile.email}`,
+      jobTitle: "Director & COO",
+      description: "Computer Science student at GGSIPU building backend services, ML inference APIs, and systems.",
+      worksFor: { "@type": "Organization", name: "Nexera", url: "https://nexeraofficial.in/" },
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Guru Gobind Singh Indraprastha University" },
+      address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
+      sameAs: profile.links.map((l) => l.href),
+      knowsAbout: [
+        "Backend Engineering",
+        "Systems Architecture",
+        "Machine Learning Systems",
+        "API Design",
+        "TypeScript",
+        "Python",
+        "Next.js",
+      ],
+    },
+  ],
 };
 
 // Overview first, depth on demand: each project opens in its own panel.
@@ -55,7 +78,7 @@ export default function Home() {
 
       <SiteFooter />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </ActiveStopProvider>
   );
 }
