@@ -34,7 +34,7 @@ export function Experience() {
               href={nexera.href}
               target="_blank"
               rel="noreferrer"
-              className="group mt-6 inline-flex items-center gap-2 font-mono text-[0.78rem] tracking-[0.06em] text-accent uppercase"
+              className="group mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-md font-mono text-[0.78rem] tracking-[0.06em] text-accent uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               nexeraofficial.in
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5">↗</span>
