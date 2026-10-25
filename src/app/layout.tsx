@@ -12,6 +12,7 @@ const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   axes: ["wdth"],
+  display: "swap",
 });
 
 // Instrument Serif: large statements and italic accents.
@@ -20,6 +21,7 @@ const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
+  display: "swap",
 });
 
 // IBM Plex Mono: bearings, labels and figures.
@@ -27,6 +29,7 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
+  display: "swap",
 });
 
 // Fraunces at its heaviest, display optical size: the hero name.
@@ -34,6 +37,7 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   axes: ["opsz", "SOFT"],
+  display: "swap",
 });
 
 // Special Elite: an inked, slightly uneven typewriter face for typed-out lines.
@@ -41,6 +45,7 @@ const typewriter = Special_Elite({
   variable: "--font-typewriter",
   subsets: ["latin"],
   weight: "400",
+  display: "swap",
 });
 
 const description =
