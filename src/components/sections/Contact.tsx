@@ -35,9 +35,9 @@ contributions.`}
           <FadeUp delay={0.2} className="mt-12">
             <a
               href={`mailto:${profile.email}`}
-              className="group inline-flex flex-wrap items-baseline gap-x-4 font-serif text-[clamp(1.6rem,4.6vw,3.6rem)] italic"
+              className="group inline-flex flex-wrap items-baseline gap-x-4 font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic"
             >
-              <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
+              <span className="break-all sm:break-normal bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
                 {profile.email}
               </span>
               <span aria-hidden="true" className="font-sans text-[0.5em] text-accent not-italic transition-transform group-hover:translate-x-2">
