@@ -45,8 +45,9 @@ function CertificatePhoto({ certificate: c, copy }: { certificate: Certificate; 
         target="_blank"
         rel="noreferrer"
         tabIndex={copy ? -1 : undefined}
+        aria-label={`View full certificate: ${c.title} - ${c.note}`}
         data-cursor="View"
-        className="relative block size-full overflow-hidden rounded-2xl border border-line bg-card transition-transform hover:-translate-y-1"
+        className="relative block size-full overflow-hidden rounded-2xl border border-line bg-card transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Image src={`/certificates/${c.image}`} alt={`${c.title}: ${c.note}`} fill sizes="(min-width: 640px) 19rem, 14rem" className="object-cover" />
       </a>
