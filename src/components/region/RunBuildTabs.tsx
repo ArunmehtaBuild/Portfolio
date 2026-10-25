@@ -34,7 +34,7 @@ export function RunBuildTabs({ run, build }: Props) {
               aria-selected={tab === t.key}
               aria-controls={`${id}-panel`}
               onClick={() => setTab(t.key)}
-              className={`relative rounded-full px-5 py-2.5 text-left transition-colors sm:px-7 ${tab === t.key ? "text-bg" : "text-muted hover:text-fg"}`}
+              className={`relative min-h-[44px] rounded-full px-5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-7 ${tab === t.key ? "text-bg" : "text-muted hover:text-fg"}`}
             >
               {tab === t.key && (
                 <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-accent" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
