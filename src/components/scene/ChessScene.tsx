@@ -76,20 +76,44 @@ function usePoseFromScroll(order: string[]) {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
-    return () => ro.disconnect();
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [order]);
 
   return () => {
     const a = anchors.current;
-    const y = window.scrollY + window.innerHeight * 0.45;
+    if (a.length === 0) return { from: POSES.origin, to: POSES.about, t: 0 };
+
+    const scrollY = Math.max(0, window.scrollY);
+
+    // Landing page origin lock: when scrolled back to the top of the page,
+    // lock firmly to origin pose so the pawn sits precisely on square e2 [4, 2].
+    if (scrollY <= 20) {
+      return { from: POSES.origin, to: POSES.about, t: 0 };
+    }
+
+    const y = scrollY + window.innerHeight * 0.45;
     let i = 0;
     while (i < a.length - 1 && y >= a[i + 1]) i++;
     const from = POSES[order[i]];
     const to = POSES[order[Math.min(i + 1, order.length - 1)]];
     const span = (a[i + 1] ?? a[i] + 1) - a[i];
-    // Hold each pose through most of its section, then play the move in the last stretch.
-    const raw = span > 0 ? (y - a[i]) / span : 0;
-    return { from, to, t: smooth(clamp01((raw - 0.45) / 0.55)) };
+
+    let t = 0;
+    if (i === 0) {
+      // Origin section: pawn rests calmly until user actively scrolls towards About
+      const raw = span > 0 ? scrollY / span : 0;
+      t = smooth(clamp01((raw - 0.35) / 0.65));
+    } else {
+      // Hold each pose through most of its section, then play the move in the last stretch.
+      const raw = span > 0 ? (y - a[i]) / span : 0;
+      t = smooth(clamp01((raw - 0.45) / 0.55));
+    }
+
+    return { from, to, t };
   };
 }
 
