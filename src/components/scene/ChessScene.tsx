@@ -174,7 +174,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     // A slow sway, not a full spin, so the knight always shows its profile to the camera.
     spin.current += dt;
     g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
-    g.scale.setScalar(damp(g.scale.x, mobile ? 0.42 : 0.8, 4, dt));
+    g.scale.setScalar(damp(g.scale.x, mobile ? 0.7 : 0.8, 4, dt));
     // A soft shadow under the foot so every piece sits on the board; it shrinks and fades
     // while the piece is in the air.
     const height = g.position.y - BOARD_TOP;
@@ -197,7 +197,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     // Camera: aim beside the piece so it sits clear of the text column.
     // Phones: one column of text, so look well left of and below the piece, which puts it
     // small in the top-right corner, clear of the text.
-    const phoneAim = (p: Pose) => p.phoneAim ?? [-1.15, -2.25];
+    const phoneAim = (p: Pose) => p.phoneAim ?? [-0.6, -1.2];
     const [fa, ta] = mobile ? [phoneAim(from), phoneAim(to)] : [from.aim, to.aim];
     const aim = [lerp(fa[0], ta[0], t), lerp(fa[1], ta[1], t)] as const;
     const tx = g.position.x + aim[0];
@@ -206,7 +206,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     const tz = g.position.z;
     // The camera keeps pace with the piece, so a mid-air move never swings it into the text.
     look.current.set(damp(look.current.x, tx, 5, dt), damp(look.current.y, ty, 5, dt), damp(look.current.z, tz, 5, dt));
-    const zoom = mobile ? lerp(from.phone ?? 1.35, to.phone ?? 1.35, t) : 1;
+    const zoom = mobile ? lerp(from.phone ?? 1.08, to.phone ?? 1.08, t) : 1;
     // Narrower-than-usual windows (a smaller browser, or zoomed out on a small laptop): pull
     // the camera back so the piece keeps the same share of the screen width and never
     // slides off the right edge.
