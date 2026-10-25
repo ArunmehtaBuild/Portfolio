@@ -23,17 +23,14 @@ export function stoneTexture(seed = 1): THREE.CanvasTexture {
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < 90; i++) {
     ctx.fillStyle = `rgba(${40 + rand() * 25}, ${40 + rand() * 25}, ${44 + rand() * 25}, ${0.25 + rand() * 0.3})`;
-    ctx.beginPath();
-    ctx.arc(rand() * size, rand() * size, 6 + rand() * 26, 0, Math.PI * 2);
-    ctx.fill();
+    const r = 6 + rand() * 26;
+    ctx.fillRect(rand() * size - r, rand() * size - r, r * 2, r * 2);
   }
-  for (let i = 0; i < 1400; i++) {
+  for (let i = 0; i < 1100; i++) {
     const a = 0.35 + rand() * 0.6;
     ctx.fillStyle = `rgba(225, 228, 232, ${a})`;
-    const r = rand() < 0.92 ? 0.6 + rand() * 0.9 : 1.6 + rand() * 1.4;
-    ctx.beginPath();
-    ctx.arc(rand() * size, rand() * size, r, 0, Math.PI * 2);
-    ctx.fill();
+    const sz = rand() < 0.92 ? 1.5 : 3;
+    ctx.fillRect(rand() * size, rand() * size, sz, sz);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
@@ -78,12 +75,10 @@ export function boardTexture(): THREE.CanvasTexture {
       ctx.fillRect(c * cell, r * cell, cell, cell);
     }
   }
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 1200; i++) {
     ctx.fillStyle = `rgba(225, 228, 232, ${0.25 + rand() * 0.55})`;
-    const r = rand() < 0.93 ? 0.7 + rand() * 1 : 1.8 + rand() * 1.6;
-    ctx.beginPath();
-    ctx.arc(rand() * size, rand() * size, r, 0, Math.PI * 2);
-    ctx.fill();
+    const sz = rand() < 0.93 ? 1.5 : 3;
+    ctx.fillRect(rand() * size, rand() * size, sz, sz);
   }
   // A thin gold inlay around the playing area.
   ctx.strokeStyle = "rgba(240, 190, 80, 0.55)";

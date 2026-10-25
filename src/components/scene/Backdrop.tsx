@@ -7,8 +7,13 @@ import type { Stop } from "@/data/atlas";
 import { ChessFallback } from "./ChessFallback";
 import { SceneBoundary } from "./SceneBoundary";
 
-// The 3D scene loads in the browser only, after the page, so it never blocks first paint.
-const ChessScene = dynamic(() => import("./ChessScene"), { ssr: false });
+// Preload the 3D scene chunk immediately when the client JS executes in the browser,
+// downloading Three.js and the scene in parallel with page hydration.
+const loadChessScene = () => import("./ChessScene");
+if (typeof window !== "undefined") {
+  void loadChessScene();
+}
+const ChessScene = dynamic(loadChessScene, { ssr: false });
 
 // Checked once per visit: can this browser create a WebGL context at all? If WebGL is
 // disabled or blocked we never mount the canvas, so three.js doesn't log errors either.

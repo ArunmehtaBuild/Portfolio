@@ -174,6 +174,27 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
   const pose = usePoseFromScroll(order);
   const gold = useGold();
   const terrazzo = useMemo(() => (mobile ? [stoneTexture(1), stoneTexture(1), stoneTexture(1)] : [stoneTexture(1), stoneTexture(2), stoneTexture(3)]), [mobile]);
+  const initialized = useRef(false);
+  const [readySecondary, setReadySecondary] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      if (window.scrollY > 40) setReadySecondary(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, once: true });
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback
+      ? (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(() => setReadySecondary(true), { timeout: 800 })
+      : setTimeout(() => setReadySecondary(true), 300);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if ((window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback && typeof idle === "number") {
+        (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idle);
+      } else {
+        clearTimeout(idle);
+      }
+    };
+  }, []);
 
   useFrame(({ camera, size }, dt) => {
     const { from, to, t } = pose();
@@ -185,16 +206,61 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
     // Move across the board along the scroll, lifted in an arc.
     const g = piece.current;
-    g.position.x = damp(g.position.x, lerp(a.x, b.x, t), 6, dt);
-    g.position.z = damp(g.position.z, lerp(a.z, b.z, t), 6, dt);
-    g.position.y = damp(g.position.y, BOARD_TOP + lift, 8, dt);
-    // Tilt a little toward the direction of travel while in the air.
-    g.rotation.z = damp(g.rotation.z, -(b.x - a.x) * 0.12 * Math.sin(Math.PI * t), 5, dt);
-    g.rotation.x = damp(g.rotation.x, (b.z - a.z) * 0.1 * Math.sin(Math.PI * t), 5, dt);
+    const targetGx = lerp(a.x, b.x, t);
+    const targetGz = lerp(a.z, b.z, t);
+    const targetGy = BOARD_TOP + lift;
+    const targetScale = mobile ? 0.52 : 0.8;
+    const tiltZ = -(b.x - a.x) * 0.12 * Math.sin(Math.PI * t);
+    const tiltX = (b.z - a.z) * 0.1 * Math.sin(Math.PI * t);
+
     // A slow sway, not a full spin, so the knight always shows its profile to the camera.
     spin.current += dt;
     g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
-    g.scale.setScalar(damp(g.scale.x, mobile ? 0.52 : 0.8, 4, dt));
+
+    // Camera: aim beside the piece so it sits clear of the text column.
+    // Phones: one column of text, so look well left of and below the piece, which puts it
+    // small in the top-right corner, clear of the text.
+    const phoneAim = (p: Pose) => p.phoneAim ?? [-0.6, -1.2];
+    const [fa, ta] = mobile ? [phoneAim(from), phoneAim(to)] : [from.aim, to.aim];
+    const aim = [lerp(fa[0], ta[0], t), lerp(fa[1], ta[1], t)] as const;
+    const tx = (initialized.current ? g.position.x : targetGx) + aim[0];
+    // Aim at the (scaled) piece's middle so it keeps the same place on screen at any size.
+    const ty = BOARD_TOP + (mobile ? 0.95 : 0.72) + aim[1];
+    const tz = (initialized.current ? g.position.z : targetGz);
+
+    const zoom = mobile ? lerp(from.phone ?? 1.08, to.phone ?? 1.08, t) : 1;
+    // Narrower-than-usual windows (a smaller browser, or zoomed out on a small laptop): pull
+    // the camera back so the piece keeps the same share of the screen width and never
+    // slides off the right edge.
+    const fit = mobile ? 1 : Math.max(1, 1.6 / (size.width / size.height));
+    const raise = mobile ? lerp(from.phoneLift ?? 0, to.phoneLift ?? 0, t) : 0;
+    const camX = tx + lerp(from.camera[0], to.camera[0], t) * zoom * fit;
+    const camY = ty + lerp(from.camera[1], to.camera[1], t) * fit + raise;
+    const camZ = tz + lerp(from.camera[2], to.camera[2], t) * zoom * fit;
+
+    if (!initialized.current) {
+      g.position.set(targetGx, targetGy, targetGz);
+      g.scale.setScalar(targetScale);
+      g.rotation.z = tiltZ;
+      g.rotation.x = tiltX;
+      look.current.set(tx, ty, tz);
+      camera.position.set(camX, camY, camZ);
+      camera.lookAt(look.current);
+      initialized.current = true;
+    } else {
+      g.position.x = damp(g.position.x, targetGx, 6, dt);
+      g.position.z = damp(g.position.z, targetGz, 6, dt);
+      g.position.y = damp(g.position.y, targetGy, 8, dt);
+      g.rotation.z = damp(g.rotation.z, tiltZ, 5, dt);
+      g.rotation.x = damp(g.rotation.x, tiltX, 5, dt);
+      g.scale.setScalar(damp(g.scale.x, targetScale, 4, dt));
+      look.current.set(damp(look.current.x, tx, 5, dt), damp(look.current.y, ty, 5, dt), damp(look.current.z, tz, 5, dt));
+      camera.position.x = damp(camera.position.x, camX, 5, dt);
+      camera.position.y = damp(camera.position.y, camY, 5, dt);
+      camera.position.z = damp(camera.position.z, camZ, 5, dt);
+      camera.lookAt(look.current);
+    }
+
     // A soft shadow under the foot so every piece sits on the board; it shrinks and fades
     // while the piece is in the air.
     const height = g.position.y - BOARD_TOP;
@@ -213,29 +279,6 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
       node.visible = s > 0.01;
       node.rotation.y = FACING[kind] + (1 - w) * 2.4;
     }
-
-    // Camera: aim beside the piece so it sits clear of the text column.
-    // Phones: one column of text, so look well left of and below the piece, which puts it
-    // small in the top-right corner, clear of the text.
-    const phoneAim = (p: Pose) => p.phoneAim ?? [-0.6, -1.2];
-    const [fa, ta] = mobile ? [phoneAim(from), phoneAim(to)] : [from.aim, to.aim];
-    const aim = [lerp(fa[0], ta[0], t), lerp(fa[1], ta[1], t)] as const;
-    const tx = g.position.x + aim[0];
-    // Aim at the (scaled) piece's middle so it keeps the same place on screen at any size.
-    const ty = BOARD_TOP + (mobile ? 0.95 : 0.72) + aim[1];
-    const tz = g.position.z;
-    // The camera keeps pace with the piece, so a mid-air move never swings it into the text.
-    look.current.set(damp(look.current.x, tx, 5, dt), damp(look.current.y, ty, 5, dt), damp(look.current.z, tz, 5, dt));
-    const zoom = mobile ? lerp(from.phone ?? 1.08, to.phone ?? 1.08, t) : 1;
-    // Narrower-than-usual windows (a smaller browser, or zoomed out on a small laptop): pull
-    // the camera back so the piece keeps the same share of the screen width and never
-    // slides off the right edge.
-    const fit = mobile ? 1 : Math.max(1, 1.6 / (size.width / size.height));
-    camera.position.x = damp(camera.position.x, tx + lerp(from.camera[0], to.camera[0], t) * zoom * fit, 5, dt);
-    const raise = mobile ? lerp(from.phoneLift ?? 0, to.phoneLift ?? 0, t) : 0;
-    camera.position.y = damp(camera.position.y, ty + lerp(from.camera[1], to.camera[1], t) * fit + raise, 5, dt);
-    camera.position.z = damp(camera.position.z, tz + lerp(from.camera[2], to.camera[2], t) * zoom * fit, 5, dt);
-    camera.lookAt(look.current);
 
     const ivory = document.documentElement.dataset.tone === "ivory";
     fog.current.color.lerp(ivory ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
@@ -281,20 +324,24 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0.75} />
       </mesh>
 
-      {/* The travelling piece: all four live here; only the active one has scale */}
+      {/* The travelling piece: pawn loads immediately for instant paint; others load on idle/scroll */}
       <group ref={piece} position={start}>
         <group ref={(n) => void (kinds.current.pawn = n)}>
           <Pawn material={gold} />
         </group>
-        <group ref={(n) => void (kinds.current.knight = n)} scale={0} visible={false}>
-          <Knight material={gold} />
-        </group>
-        <group ref={(n) => void (kinds.current.bishop = n)} scale={0} visible={false}>
-          <Bishop material={gold} />
-        </group>
-        <group ref={(n) => void (kinds.current.queen = n)} scale={0} visible={false}>
-          <Queen material={gold} />
-        </group>
+        {readySecondary ? (
+          <>
+            <group ref={(n) => void (kinds.current.knight = n)} scale={0} visible={false}>
+              <Knight material={gold} />
+            </group>
+            <group ref={(n) => void (kinds.current.bishop = n)} scale={0} visible={false}>
+              <Bishop material={gold} />
+            </group>
+            <group ref={(n) => void (kinds.current.queen = n)} scale={0} visible={false}>
+              <Queen material={gold} />
+            </group>
+          </>
+        ) : null}
       </group>
 
       {/* Angular stone around the board */}
@@ -323,7 +370,7 @@ export default function ChessScene({ order, onLost }: { order: string[]; onLost:
   return (
     <Canvas
       shadows={false}
-      dpr={[1, 2.5]}
+      dpr={mobile ? [1, 2] : [1, 2.5]}
       camera={{ fov: 32, position: [0, 2, 9], near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false }}
       onCreated={({ gl }) => {
