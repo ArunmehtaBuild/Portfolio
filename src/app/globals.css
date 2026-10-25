@@ -15,12 +15,12 @@
 @property --card { syntax: "<color>"; inherits: true; initial-value: #0d1a23; }
 
 :root {
-  --bg: #08121a;
-  --fg: #ebe7dd;
-  --muted: #9aa7aa;
-  --line: #1e2d36;
+  --bg: #060b10;
+  --fg: #f0ede4;
+  --muted: #8e9ea5;
+  --line: #17232d;
   --accent: #d6ff5c;
-  --card: #0d1a23;
+  --card: #0b141d;
   color-scheme: dark;
   transition:
     --bg 0.35s cubic-bezier(0.16, 1, 0.3, 1),
@@ -39,7 +39,7 @@
   color-scheme: light;
 }
 [data-tone="ink"] {
-  --bg: #08121a; --fg: #ebe7dd; --muted: #9aa7aa; --line: #1e2d36; --accent: #d6ff5c; --card: #0d1a23;
+  --bg: #060b10; --fg: #f0ede4; --muted: #8e9ea5; --line: #17232d; --accent: #d6ff5c; --card: #0b141d;
   color-scheme: dark;
 }
 [data-tone="sand"] {
