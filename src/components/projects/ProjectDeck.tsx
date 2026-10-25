@@ -92,7 +92,7 @@ function DeckCard({ region, index, total, progress }: { region: Region; index: n
               <Link
                 href={`/projects/${region.slug}`}
                 scroll={false}
-                className="inline-flex items-center gap-3 rounded-full bg-accent px-5 py-2.5 font-mono text-[0.74rem] font-medium tracking-[0.08em] text-bg uppercase after:absolute after:inset-0 after:content-['']"
+                className="inline-flex min-h-[44px] items-center gap-3 rounded-full bg-accent px-5 py-2.5 font-mono text-[0.74rem] font-medium tracking-[0.08em] text-bg uppercase after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Open project
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
