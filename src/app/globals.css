@@ -229,9 +229,8 @@ body {
 .scene-scrim {
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--bg) 55%, transparent) 0%,
-    color-mix(in oklab, var(--bg) 20%, transparent) 40%,
-    color-mix(in oklab, var(--bg) 75%, transparent) 100%
+    transparent 0%,
+    var(--bg) 90%
   );
 }
 @media (min-width: 768px) {
@@ -270,7 +269,7 @@ body {
 
 .scene-scrim-about {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.35s ease;
   background: color-mix(in oklab, var(--bg) 96%, transparent);
 }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
