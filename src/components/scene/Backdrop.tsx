@@ -34,6 +34,16 @@ export function Backdrop({ stops }: { stops: Stop[] }) {
   // silhouettes show briefly and the scene is rebuilt on a fresh canvas, a few times at most.
   const [lost, setLost] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      setIsMobile(window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches);
+    };
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
   useEffect(() => {
     if (!lost || attempt >= 4) return;
     const retry = () => {
@@ -57,7 +67,7 @@ export function Backdrop({ stops }: { stops: Stop[] }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 1.6, delay: 0.2, ease: "easeOut" }}
     >
-      {lost || !supported ? (
+      {lost || !supported || isMobile ? (
         <ChessFallback />
       ) : (
         <SceneBoundary key={attempt} fallback={<ChessFallback />}>
