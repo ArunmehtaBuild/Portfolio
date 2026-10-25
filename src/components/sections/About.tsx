@@ -22,13 +22,7 @@ export function About() {
             ))}
           </FadeUp>
 
-          <FadeUp delay={0.2} className="mt-10 rounded-2xl border-2 border-dashed border-line p-6">
-            <p className="label flex items-center gap-2 !text-accent">
-              <span className="inline-block size-2 rounded-full border border-dashed border-accent" />
-              Currently exploring
-            </p>
-            <p className="mt-3 text-[1.02rem] leading-[1.65]">{about.exploring}</p>
-          </FadeUp>
+
         </div>
 
         <div className="space-y-10 lg:col-span-5">
