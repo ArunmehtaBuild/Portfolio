@@ -56,7 +56,7 @@ export function Backdrop({ stops }: { stops: Stop[] }) {
       className="pointer-events-none fixed inset-0 z-0"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 1.6, delay: 0.2, ease: "easeOut" }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
     >
       {lost || !supported ? (
         <ChessFallback />
