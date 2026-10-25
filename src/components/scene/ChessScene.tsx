@@ -35,12 +35,12 @@ interface Pose {
 }
 
 const POSES: Record<string, Pose> = {
-  origin: { piece: "pawn", square: [4, 2], camera: [-0.8, 1.3, 6.2], aim: [-1.85, 0.1], light: 1.0, fogFar: 30, phone: 1.06, phoneLift: 1.35, phoneAim: [0.1, -1.35] },
-  about: { piece: "pawn", square: [4, 4], camera: [-2.2, 2.3, 8], aim: [-1.7, 0.85], light: 0.95, fogFar: 28, phone: 1.06, phoneLift: 1.35, phoneAim: [0.15, -1.35] },
-  experience: { piece: "knight", square: [5, 6], camera: [-3, 3.1, 9], aim: [-2.55, -0.45], light: 1.1, fogFar: 32, phone: 1.06, phoneLift: 1.35, phoneAim: [0.2, -1.35] },
-  projects: { piece: "bishop", square: [2, 3], camera: [-3.4, 3.6, 7], aim: [-1.6, 0.6], light: 1.05, fogFar: 30, phone: 1.06, phoneLift: 1.35, phoneAim: [0.1, -1.35] },
-  milestones: { piece: "bishop", square: [1, 4], camera: [0.6, 2.2, 7.8], aim: [-1.6, 0.05], light: 1.05, fogFar: 32, phone: 1.06, phoneLift: 1.35, phoneAim: [0.1, -1.35] },
-  contact: { piece: "queen", square: [3, 4], camera: [-0.6, 1.4, 7.4], aim: [-1.7, 0.85], light: 1.15, fogFar: 32, phone: 1.06, phoneLift: 1.35, phoneAim: [0.05, -1.35] },
+  origin: { piece: "pawn", square: [4, 2], camera: [-0.8, 1.3, 6.2], aim: [-1.85, 0.1], light: 1.0, fogFar: 30, phone: 1.2, phoneLift: 1.8, phoneAim: [0.15, -1.8] },
+  about: { piece: "pawn", square: [4, 4], camera: [-2.2, 2.3, 8], aim: [-1.7, 0.85], light: 0.95, fogFar: 28, phone: 1.2, phoneLift: 1.8, phoneAim: [0.15, -1.75] },
+  experience: { piece: "knight", square: [5, 6], camera: [-3, 3.1, 9], aim: [-2.55, -0.45], light: 1.1, fogFar: 32, phone: 1.2, phoneLift: 1.8, phoneAim: [0.2, -1.75] },
+  projects: { piece: "bishop", square: [2, 3], camera: [-3.4, 3.6, 7], aim: [-1.6, 0.6], light: 1.05, fogFar: 30, phone: 1.2, phoneLift: 1.8, phoneAim: [0.15, -1.75] },
+  milestones: { piece: "bishop", square: [1, 4], camera: [0.6, 2.2, 7.8], aim: [-1.6, 0.05], light: 1.05, fogFar: 32, phone: 1.2, phoneLift: 1.8, phoneAim: [0.15, -1.75] },
+  contact: { piece: "queen", square: [3, 4], camera: [-0.6, 1.4, 7.4], aim: [-1.7, 0.85], light: 1.15, fogFar: 32, phone: 1.2, phoneLift: 1.8, phoneAim: [0.1, -1.75] },
 };
 
 const KINDS: PieceKind[] = ["pawn", "knight", "bishop", "queen"];
@@ -198,7 +198,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     // A slow sway, not a full spin, so the knight always shows its profile to the camera.
     spin.current += dt;
     g.rotation.y = Math.sin(spin.current * 0.35) * 0.28;
-    g.scale.setScalar(damp(g.scale.x, 0.8, 4, dt));
+    g.scale.setScalar(damp(g.scale.x, mobile ? 0.52 : 0.8, 4, dt));
     // A soft shadow under the foot so every piece sits on the board; it shrinks and fades
     // while the piece is in the air.
     const height = g.position.y - BOARD_TOP;
@@ -226,7 +226,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     const aim = [lerp(fa[0], ta[0], t), lerp(fa[1], ta[1], t)] as const;
     const tx = g.position.x + aim[0];
     // Aim at the (scaled) piece's middle so it keeps the same place on screen at any size.
-    const ty = BOARD_TOP + (mobile ? 0.85 : 0.72) + aim[1];
+    const ty = BOARD_TOP + (mobile ? 0.95 : 0.72) + aim[1];
     const tz = g.position.z;
     // The camera keeps pace with the piece, so a mid-air move never swings it into the text.
     look.current.set(damp(look.current.x, tx, 5, dt), damp(look.current.y, ty, 5, dt), damp(look.current.z, tz, 5, dt));
