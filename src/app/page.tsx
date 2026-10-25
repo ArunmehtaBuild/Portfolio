@@ -56,8 +56,8 @@ export default function Home() {
   return (
     <ActiveStopProvider stops={stops}>
       <a
-        href="#about"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-bg"
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-2.5 focus:text-bg focus:ring-2 focus:ring-fg focus:outline-none font-mono text-[0.75rem] uppercase tracking-wider font-semibold shadow-lg"
       >
         Skip to content
       </a>
@@ -65,7 +65,7 @@ export default function Home() {
       <AtlasStrip />
       <Backdrop stops={stops} />
 
-      <main className="relative z-10 overflow-x-clip">
+      <main id="main-content" className="relative z-10 overflow-x-clip">
         <Hero />
         <About />
         <Experience />
