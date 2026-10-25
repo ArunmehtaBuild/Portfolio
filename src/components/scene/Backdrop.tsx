@@ -67,7 +67,7 @@ export function Backdrop({ stops }: { stops: Stop[] }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 1.6, delay: 0.2, ease: "easeOut" }}
     >
-      {lost || !supported || isMobile ? (
+      {lost || !supported ? (
         <ChessFallback />
       ) : (
         <SceneBoundary key={attempt} fallback={<ChessFallback />}>
