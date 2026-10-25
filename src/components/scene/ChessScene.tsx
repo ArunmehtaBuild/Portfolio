@@ -228,9 +228,11 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     // The angular stones belong to the dark scene; the ivory opening is just board and piece.
     stoneFade.current = damp(stoneFade.current, ivory ? 0 : 1, 3, dt);
     stones.current.visible = stoneFade.current > 0.01;
-    stones.current.traverse((o) => {
-      if (o instanceof THREE.Mesh) (o.material as THREE.Material).opacity = stoneFade.current;
-    });
+    if (stones.current.visible && Math.abs(stoneFade.current - (ivory ? 0 : 1)) > 0.005) {
+      stones.current.traverse((o) => {
+        if (o instanceof THREE.Mesh) (o.material as THREE.Material).opacity = stoneFade.current;
+      });
+    }
   });
 
   const start = squareToWorld(POSES.origin.square);
