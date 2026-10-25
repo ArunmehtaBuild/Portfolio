@@ -29,7 +29,7 @@ export function SiteHeader() {
               key={stop.id}
               href={`#${stop.id}`}
               aria-current={stop.id === current.id ? "location" : undefined}
-              className={`relative rounded-full px-3.5 py-1.5 font-mono text-[0.7rem] tracking-[0.1em] uppercase transition-colors ${
+              className={`relative rounded-full px-3.5 py-1.5 font-mono text-[0.7rem] tracking-[0.1em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 stop.id === current.id ? "text-bg" : "text-muted hover:text-fg"
               }`}
             >
