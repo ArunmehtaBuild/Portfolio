@@ -2,19 +2,20 @@
 
 import { ReactLenis } from "lenis/react";
 import { MotionConfig, useReducedMotion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
+
+const subscribe = (callback: () => void) => {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+};
+const getSnapshot = () => window.matchMedia("(pointer: coarse)").matches;
+const getServerSnapshot = () => false;
 
 // Smooth, weighted scrolling for the whole page. Skipped entirely for people who ask
-// their system for reduced motion; MotionConfig also tones down every animation for them.
+// their system for reduced motion or on touch devices for native inertial scrolling.
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isTouch = mounted && window.matchMedia("(pointer: coarse)").matches;
+  const isTouch = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
     <MotionConfig reducedMotion="user">
