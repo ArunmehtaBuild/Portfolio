@@ -37,6 +37,14 @@ export const certificates: Certificate[] = [
     source: fromFile("Photo of the certificate (April 2026)"),
   },
   {
+    title: "IEEE T-Hacks 8.0, Technorax V11.0",
+    note: "Second Position, IEEE ADGIPS",
+    image: "t-hacks-8.jpg",
+    width: 3520,
+    height: 2552,
+    source: fromFile("IEEE T-Hacks 8.0 certificate PDF", "2026-10-25"),
+  },
+  {
     title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
     note: "Oracle University, August 2025",
     image: "oracle-oci-ai-foundations.jpg",
@@ -85,7 +93,6 @@ export const certificates: Certificate[] = [
     source: fromFile("Photo from an event"),
   },
   // Certificates Arun holds that don't have a photo here yet.
-  { title: "IEEE T-Hacks 8.0", note: "2nd place", source: arun },
   { title: "Shloka Decode 2.0, NSUT", note: "Winner", source: arun },
   { title: "Bytecode, HackWithBVP 7.0", note: "4th position", source: arun },
 ];
