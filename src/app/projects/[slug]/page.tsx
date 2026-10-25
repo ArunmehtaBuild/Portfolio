@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/atlas/Logo";
 import { ProjectDossier } from "@/components/projects/ProjectDossier";
 import { findProject, orderedProjects } from "@/lib/projects";
+import { siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return orderedProjects.map((r) => ({ slug: r.slug }));
@@ -15,9 +16,29 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const found = findProject(slug);
   if (!found) return {};
   const { region } = found;
+  const title = `${region.project} · Arun Mehta`;
+  const description = `${region.summary} My part: ${region.role}.`;
+  const url = `${siteUrl}/projects/${region.slug}`;
+
   return {
-    title: `${region.project} · Arun Mehta`,
-    description: `${region.summary} My part: ${region.role}.`,
+    title,
+    description,
+    keywords: [region.project, ...region.myStack, "Arun Mehta", "Engineering Case Study"],
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url,
+      siteName: "Arun Mehta",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
