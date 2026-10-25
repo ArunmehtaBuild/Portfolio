@@ -49,21 +49,47 @@ const typewriter = Special_Elite({
 });
 
 const description =
-  "Builder and operator. Director & COO at Nexera, B.Tech CSE at GGSIPU. A map of the problems I’ve worked on, from ocean heat to network attacks, and the one I haven’t found yet.";
+  "Arun Mehta is a GGSIPU Computer Science student building backend systems, ML-powered APIs, cybersecurity tools, and practical software products.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Arun Mehta · Problem Atlas",
+  title: {
+    default: "Arun Mehta | Backend Engineer & Applied AI Developer",
+    template: "%s · Arun Mehta",
+  },
   description,
-  authors: [{ name: "Arun Mehta" }],
+  keywords: [
+    "Arun Mehta",
+    "Backend Engineer",
+    "Applied AI",
+    "Systems Architecture",
+    "ML Inference APIs",
+    "Next.js",
+    "TypeScript",
+    "Python",
+    "Nexera",
+    "GGSIPU",
+  ],
+  authors: [{ name: "Arun Mehta", url: siteUrl }],
+  creator: "Arun Mehta",
+  publisher: "Arun Mehta",
+  category: "technology",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "profile",
-    title: "Arun Mehta · Problem Atlas",
+    title: "Arun Mehta | Backend Engineer & Applied AI Developer",
     description,
     url: "/",
     siteName: "Arun Mehta",
+    locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: "Arun Mehta · Problem Atlas", description },
+  twitter: {
+    card: "summary_large_image",
+    title: "Arun Mehta | Backend Engineer & Applied AI Developer",
+    description,
+  },
 };
 
 export const viewport: Viewport = {
