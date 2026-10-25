@@ -35,7 +35,7 @@ contributions.`}
           <FadeUp delay={0.2} className="mt-12">
             <a
               href={`mailto:${profile.email}`}
-              className="group inline-flex flex-wrap items-baseline gap-x-4 font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic"
+              className="group inline-flex flex-wrap items-baseline gap-x-4 font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="break-all sm:break-normal bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
                 {profile.email}
@@ -52,7 +52,7 @@ contributions.`}
                 <a
                   href={link.href}
                   {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="group flex items-center justify-between rounded-2xl border border-line p-6 transition-colors hover:border-accent hover:bg-accent hover:text-bg"
+                  className="group flex min-h-[44px] items-center justify-between rounded-2xl border border-line p-6 transition-colors hover:border-accent hover:bg-accent hover:text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span>
                     <span className="block text-[1.2rem] font-semibold">{link.label}</span>
