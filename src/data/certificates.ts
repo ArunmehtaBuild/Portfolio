@@ -16,10 +16,18 @@ export interface Certificate {
   source: Source;
 }
 
-const fromFile = (what: string): Source => ({ status: "verified", source: `${what}, provided by Arun`, checkedOn: "2026-10-15" });
+const fromFile = (what: string, checkedOn = "2026-10-15"): Source => ({ status: "verified", source: `${what}, provided by Arun`, checkedOn });
 const arun: Source = { status: "confirmed", source: "Arun Mehta, holds the certificate", checkedOn: "2026-10-14" };
 
 export const certificates: Certificate[] = [
+  {
+    title: "VibeForge’26, ADGIPS E-Cell",
+    note: "Prize Winner (2nd place) certificate",
+    image: "vibeforge-certificate.jpg",
+    width: 3504,
+    height: 2440,
+    source: fromFile("Certificate PDF (April 2026)", "2026-10-25"),
+  },
   {
     title: "VibeForge’26, ADGIPS E-Cell",
     note: "Prize winner, with the trophy",
