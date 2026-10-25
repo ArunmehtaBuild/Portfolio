@@ -30,7 +30,7 @@ function lathe(points: [number, number][]) {
 
 export function useGold() {
   return useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#e5ad42", metalness: 0.88, roughness: 0.22, envMapIntensity: 1.25 }),
+    () => new THREE.MeshStandardMaterial({ color: "#e8b045", metalness: 0.9, roughness: 0.18, envMapIntensity: 1.5 }),
     [],
   );
 }
