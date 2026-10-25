@@ -68,9 +68,17 @@ function usePoseFromScroll(order: string[]) {
 
   useEffect(() => {
     const measure = () => {
-      anchors.current = order.map((id) => {
+      let prev = 0;
+      anchors.current = order.map((id, idx) => {
         const el = document.querySelector<HTMLElement>(`[data-stop="${id}"]`);
-        return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+        let top = el ? el.getBoundingClientRect().top + window.scrollY : 0;
+        // Safety guard: each section's offset must be strictly below the previous one.
+        // Prevents unhydrated/streaming components in local dev from corrupting anchor positions.
+        if (idx > 0 && top <= prev) {
+          top = prev + window.innerHeight;
+        }
+        prev = top;
+        return top;
       });
     };
     measure();
@@ -88,19 +96,24 @@ function usePoseFromScroll(order: string[]) {
     if (a.length === 0) return { from: POSES.origin, to: POSES.about, t: 0 };
 
     const scrollY = Math.max(0, window.scrollY);
+
+    // Firm landing lock: when scrolled back to the top of the landing page,
+    // lock firmly to origin pose so the pawn sits precisely on square e2 [4, 2].
+    if (scrollY <= 20) {
+      return { from: POSES.origin, to: POSES.about, t: 0 };
+    }
+
     const y = scrollY + window.innerHeight * 0.45;
     let i = 0;
-    while (i < a.length - 1 && y >= a[i + 1]) i++;
+    while (i < a.length - 1 && a[i + 1] > a[i] && y >= a[i + 1]) i++;
     const from = POSES[order[i]];
     const to = POSES[order[Math.min(i + 1, order.length - 1)]];
 
     let t = 0;
     if (i === 0) {
       // Origin section: travels e2 → e4 as user scrolls from top of page towards About.
-      // Starts strictly at t=0 when at the top (scrollY=0) so the pawn rests cleanly on square e2,
-      // and follows the exact organic smooth curve until About reaches its reading band.
       const moveDistance = Math.max(1, (a[1] ?? window.innerHeight) - window.innerHeight * 0.45);
-      const raw = scrollY / moveDistance;
+      const raw = Math.max(0, scrollY - 20) / Math.max(1, moveDistance - 20);
       t = smooth(clamp01(raw));
     } else {
       // Hold each pose through most of its section, then play the move in the last stretch.
