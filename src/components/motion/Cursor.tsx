@@ -35,19 +35,28 @@ export function Cursor() {
       setLabel(labelled?.dataset.cursor ?? null);
       setHover(!!target?.closest("a, button, [role='tab'], [data-cursor]"));
     }
-    const onLeave = () => setActive(false);
+    const onLeave = () => {
+      setActive(false);
+      html.classList.remove("has-cursor");
+    };
     const onDown = () => setDown(true);
     const onUp = () => setDown(false);
+    const onBlur = () => {
+      setActive(false);
+      html.classList.remove("has-cursor");
+    };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("blur", onBlur);
       html.classList.remove("has-cursor");
     };
   }, [x, y]);
