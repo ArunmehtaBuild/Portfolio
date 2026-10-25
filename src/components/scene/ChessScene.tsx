@@ -35,12 +35,12 @@ interface Pose {
 }
 
 const POSES: Record<string, Pose> = {
-  origin: { piece: "pawn", square: [4, 2], camera: [-0.8, 1.3, 6.2], aim: [-1.85, 0.1], light: 1, fogFar: 26, phone: 1.25, phoneLift: 2.4, phoneAim: [0, -1.8] },
-  about: { piece: "pawn", square: [4, 4], camera: [-2.2, 2.3, 8], aim: [-1.7, 0.85], light: 0.8, fogFar: 22 },
-  experience: { piece: "knight", square: [5, 6], camera: [-3, 3.1, 9], aim: [-2.55, -0.45], light: 0.85, fogFar: 24 },
-  projects: { piece: "bishop", square: [2, 3], camera: [-3.4, 3.6, 7], aim: [-1.6, 0.6], light: 0.75, fogFar: 22 },
-  milestones: { piece: "bishop", square: [1, 4], camera: [0.6, 2.2, 7.8], aim: [-1.6, 0.05], light: 0.8, fogFar: 24 },
-  contact: { piece: "queen", square: [3, 4], camera: [-0.6, 1.4, 7.4], aim: [-1.7, 0.85], light: 0.95, fogFar: 24 },
+  origin: { piece: "pawn", square: [4, 2], camera: [-0.8, 1.3, 6.2], aim: [-1.85, 0.1], light: 1.0, fogFar: 30, phone: 1.22, phoneLift: 2.2, phoneAim: [0, -1.8] },
+  about: { piece: "pawn", square: [4, 4], camera: [-2.2, 2.3, 8], aim: [-1.7, 0.85], light: 0.95, fogFar: 28, phone: 1.2, phoneLift: 2.2, phoneAim: [0.15, -1.65] },
+  experience: { piece: "knight", square: [5, 6], camera: [-3, 3.1, 9], aim: [-2.55, -0.45], light: 1.1, fogFar: 32, phone: 1.2, phoneLift: 2.2, phoneAim: [0.25, -1.65] },
+  projects: { piece: "bishop", square: [2, 3], camera: [-3.4, 3.6, 7], aim: [-1.6, 0.6], light: 1.05, fogFar: 30, phone: 1.2, phoneLift: 2.2, phoneAim: [0.15, -1.6] },
+  milestones: { piece: "bishop", square: [1, 4], camera: [0.6, 2.2, 7.8], aim: [-1.6, 0.05], light: 1.05, fogFar: 32, phone: 1.2, phoneLift: 2.2, phoneAim: [0.15, -1.6] },
+  contact: { piece: "queen", square: [3, 4], camera: [-0.6, 1.4, 7.4], aim: [-1.7, 0.85], light: 1.15, fogFar: 32, phone: 1.2, phoneLift: 2.2, phoneAim: [0, -1.7] },
 };
 
 const KINDS: PieceKind[] = ["pawn", "knight", "bishop", "queen"];
