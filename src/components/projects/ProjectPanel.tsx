@@ -40,6 +40,9 @@ export function ProjectPanel({ tone, index, total, prevSlug, nextSlug, children 
   const close = useCallback(() => {
     setOpen(false);
     unlockScroll();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
   }, [unlockScroll]);
 
   // Freeze the page behind the panel when open; restore scroll immediately when closed.
@@ -86,7 +89,7 @@ export function ProjectPanel({ tone, index, total, prevSlug, nextSlug, children 
     <AnimatePresence onExitComplete={() => router.back()}>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50"
+          className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`}
           role="dialog"
           aria-modal="true"
           aria-label="Project"
