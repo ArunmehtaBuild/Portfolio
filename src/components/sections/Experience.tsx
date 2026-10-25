@@ -1,16 +1,9 @@
-import { nexera, NEXERA_CHECKED_ON } from "@/data/nexera";
+import { nexera } from "@/data/nexera";
 import { FadeUp } from "../motion/Reveal";
 import { RunBuildTabs } from "../region/RunBuildTabs";
 import { StatRow } from "../region/StatRow";
 import { RichText } from "../RichText";
 import { SectionHead } from "./SectionHead";
-
-const checked = new Date(`${NEXERA_CHECKED_ON}T00:00:00Z`).toLocaleDateString("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 // Work experience. Kept separate from Projects: this is the role Arun holds, not a team build.
 export function Experience() {
@@ -55,7 +48,7 @@ export function Experience() {
 
         <div className="space-y-14 lg:col-span-8">
           <RunBuildTabs run={nexera.running} build={build} />
-          <StatRow stats={nexera.stats} caption="Nexera’s scale · company figures" note={`Public figures, checked ${checked}`} compact />
+          <StatRow stats={nexera.stats} caption="Nexera’s scale · company figures" compact />
         </div>
       </div>
     </section>
