@@ -83,7 +83,7 @@ export function Hero() {
               <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3">
                 <a
                   href="#projects"
-                  className="group mr-2 inline-flex items-center gap-3 rounded-full bg-fg px-6 py-3.5 font-mono text-[0.78rem] font-medium tracking-[0.08em] text-bg uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-accent"
+                  className="group mr-2 inline-flex min-h-[44px] items-center gap-3 rounded-full bg-fg px-6 py-3.5 font-mono text-[0.78rem] font-medium tracking-[0.08em] text-bg uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   See my work
                   <span aria-hidden="true" className="transition-transform group-hover:translate-y-0.5">↓</span>
@@ -93,7 +93,7 @@ export function Hero() {
                     key={link.label}
                     href={link.href}
                     {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="group inline-flex items-center gap-1.5 px-3 py-3 font-mono text-[0.74rem] tracking-[0.1em] text-muted uppercase transition-colors hover:text-fg"
+                    className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-3 font-mono text-[0.74rem] tracking-[0.1em] text-muted uppercase transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {link.label}
                     <span aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
