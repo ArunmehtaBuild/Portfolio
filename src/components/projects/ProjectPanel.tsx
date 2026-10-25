@@ -24,19 +24,35 @@ export function ProjectPanel({ tone, index, total, prevSlug, nextSlug, children 
   const lenis = useLenis();
   const [open, setOpen] = useState(true);
   const scroller = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const unlockScroll = useCallback(() => {
+    const html = document.documentElement;
+    html.style.overflow = "";
+    html.classList.remove("lenis-stopped");
+    lenis?.start();
+  }, [lenis]);
 
-  // Freeze the page behind the panel.
-  useEffect(() => {
+  const lockScroll = useCallback(() => {
     lenis?.stop();
     const html = document.documentElement;
-    const previous = html.style.overflow;
     html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = previous;
-      lenis?.start();
-    };
   }, [lenis]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    unlockScroll();
+  }, [unlockScroll]);
+
+  // Freeze the page behind the panel when open; restore scroll immediately when closed.
+  useEffect(() => {
+    if (open) {
+      lockScroll();
+    } else {
+      unlockScroll();
+    }
+    return () => {
+      unlockScroll();
+    };
+  }, [open, lockScroll, unlockScroll]);
 
   // Esc closes; Tab stays inside the panel.
   useEffect(() => {
