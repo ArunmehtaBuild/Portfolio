@@ -80,13 +80,25 @@ export function ProjectPanel({ tone, index, total, prevSlug, nextSlug, children 
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
 
+  const handleExit = useCallback(() => {
+    try {
+      if (typeof window !== "undefined" && window.history.length > 1) {
+        router.back();
+      } else {
+        router.push("/");
+      }
+    } catch {
+      router.push("/");
+    }
+  }, [router]);
+
   // Moving to the previous/next project starts at the top of the new one.
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [index]);
 
   return (
-    <AnimatePresence onExitComplete={() => router.back()}>
+    <AnimatePresence onExitComplete={handleExit}>
       {open && (
         <motion.div
           className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`}
