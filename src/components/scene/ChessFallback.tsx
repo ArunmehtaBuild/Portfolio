@@ -21,14 +21,21 @@ function Silhouette({ d, progress, range }: { d: string; progress: MotionValue<n
   return (
     <motion.svg viewBox="0 0 100 100" style={{ opacity, rotateY }} className="absolute inset-0 size-full drop-shadow-[0_30px_60px_rgba(255,190,40,0.25)]">
       <defs>
-        <linearGradient id="gold-fallback" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff1b8" />
-          <stop offset="0.35" stopColor="#ffc451" />
-          <stop offset="0.7" stopColor="#c98a12" />
-          <stop offset="1" stopColor="#6b4300" />
+        <linearGradient id="gold-fallback" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#fffceb" />
+          <stop offset="20%" stopColor="#ffd978" />
+          <stop offset="50%" stopColor="#e5a82e" />
+          <stop offset="80%" stopColor="#9c6607" />
+          <stop offset="100%" stopColor="#5c3802" />
         </linearGradient>
+        <radialGradient id="gold-glow" cx="50%" cy="30%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
+          <stop offset="60%" stopColor="#ffda73" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <path d={d} fill="url(#gold-fallback)" />
+      <path d={d} fill="url(#gold-fallback)" filter="drop-shadow(0 12px 28px rgba(229,168,46,0.35))" />
+      <path d={d} fill="url(#gold-glow)" />
     </motion.svg>
   );
 }
@@ -47,7 +54,7 @@ export function ChessFallback() {
   return (
     <motion.div
       style={{ x, y, transformPerspective: 900 }}
-      className="absolute top-[16vh] right-[8vw] size-[min(30vw,24rem)] max-md:top-[8vh] max-md:right-[-6vw] max-md:size-[48vw]"
+      className="absolute top-[16vh] right-[8vw] size-[min(30vw,24rem)] max-md:top-[4vh] max-md:right-[4vw] max-md:size-[38vw]"
     >
       {PIECES.map((d, i) => (
         <Silhouette key={i} d={d} progress={scrollYProgress} range={ranges[i]} />
