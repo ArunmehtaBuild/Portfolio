@@ -30,16 +30,7 @@ export function About() {
         </div>
       </div>
 
-      <FadeUp delay={0.25} className="mt-14 border-t border-line pt-8">
-        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {about.facts.map((fact) => (
-            <div key={fact.label} className="border-l-2 border-accent/40 pl-4 transition-colors hover:border-accent">
-              <dt className="label">{fact.label}</dt>
-              <dd className="mt-1 text-[1rem] font-medium leading-snug">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </FadeUp>
+
     </section>
   );
 }
