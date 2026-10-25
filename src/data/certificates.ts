@@ -85,6 +85,14 @@ export const certificates: Certificate[] = [
     source: fromFile("Photo from the event (April 2026)"),
   },
   {
+    title: "Code Veda 2.0 Hackathon",
+    note: "Finalist, ThoughtWorks Gurugram",
+    image: "codeveda-2.jpg",
+    width: 1024,
+    height: 740,
+    source: fromFile("Code Veda 2.0 certificate photo", "2026-10-25"),
+  },
+  {
     title: "BECon 2026 Incubator Summit, eDC IIT Delhi",
     note: "At the summit, January 2026",
     image: "becon-2026-incubator-summit.jpg",
