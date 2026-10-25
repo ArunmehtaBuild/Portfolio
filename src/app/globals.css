@@ -23,12 +23,12 @@
   --card: #0d1a23;
   color-scheme: dark;
   transition:
-    --bg 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    --fg 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    --muted 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    --line 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    --accent 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    --card 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    --bg 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --fg 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --muted 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --line 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --accent 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --card 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Tones. Set on <html> they recolour the page; set on an element (a project card, a dossier)
@@ -69,12 +69,12 @@
   background-color: var(--bg);
   color: var(--fg);
   transition:
-    --bg 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    --fg 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    --muted 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    --line 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    --accent 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    --card 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    --bg 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --fg 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --muted 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --line 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --accent 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    --card 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
