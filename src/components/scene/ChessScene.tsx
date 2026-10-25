@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Bishop, Knight, Pawn, Queen, useGold } from "./pieces";
@@ -288,12 +288,20 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
 export default function ChessScene({ order, onLost }: { order: string[]; onLost: () => void }) {
   // Phones and portrait tablets share the one-column framing: piece small, top right.
-  const mobile = typeof window !== "undefined" && (window.innerWidth < 768 || window.innerWidth < window.innerHeight);
+  const [mobile, setMobile] = useState(() => typeof window !== "undefined" && (window.innerWidth < 768 || window.innerWidth < window.innerHeight));
+
+  useEffect(() => {
+    const update = () => {
+      setMobile(window.innerWidth < 768 || window.innerWidth < window.innerHeight);
+    };
+    window.addEventListener("resize", update, { passive: true });
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   return (
     <Canvas
       shadows={mobile ? false : "percentage"}
-      dpr={[1, mobile ? 1.25 : 1.5]}
+      dpr={[1, mobile ? 1 : 1.5]}
       camera={{ fov: 32, position: [0, 2, 9], near: 0.1, far: 60 }}
       gl={{ antialias: !mobile, alpha: true, powerPreference: "default", failIfMajorPerformanceCaveat: false }}
       onCreated={({ gl }) => {
