@@ -2,8 +2,15 @@ import * as THREE from "three";
 
 // Procedural textures drawn on a canvas, so the scene needs no image files.
 
+const stoneCache = new Map<number, THREE.CanvasTexture>();
+let shadowCache: THREE.CanvasTexture | null = null;
+let boardCache: THREE.CanvasTexture | null = null;
+
 /** Dark terrazzo: near-black stone with fine light specks and faint blotches. */
 export function stoneTexture(seed = 1): THREE.CanvasTexture {
+  const cached = stoneCache.get(seed);
+  if (cached) return cached;
+
   const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -32,11 +39,14 @@ export function stoneTexture(seed = 1): THREE.CanvasTexture {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(2, 2);
   texture.colorSpace = THREE.SRGBColorSpace;
+  stoneCache.set(seed, texture);
   return texture;
 }
 
 /** A soft round shadow that grounds a piece where its foot meets the board. */
 export function contactShadowTexture(): THREE.CanvasTexture {
+  if (shadowCache) return shadowCache;
+
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -47,11 +57,14 @@ export function contactShadowTexture(): THREE.CanvasTexture {
   g.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
-  return new THREE.CanvasTexture(canvas);
+  shadowCache = new THREE.CanvasTexture(canvas);
+  return shadowCache;
 }
 
 /** An 8×8 board in two tones of terrazzo, speckled across both, for the chessboard slab. */
 export function boardTexture(): THREE.CanvasTexture {
+  if (boardCache) return boardCache;
+
   const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -65,7 +78,7 @@ export function boardTexture(): THREE.CanvasTexture {
       ctx.fillRect(c * cell, r * cell, cell, cell);
     }
   }
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0; i < 1600; i++) {
     ctx.fillStyle = `rgba(225, 228, 232, ${0.25 + rand() * 0.55})`;
     const r = rand() < 0.93 ? 0.7 + rand() * 1 : 1.8 + rand() * 1.6;
     ctx.beginPath();
@@ -79,5 +92,6 @@ export function boardTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
+  boardCache = texture;
   return texture;
 }
