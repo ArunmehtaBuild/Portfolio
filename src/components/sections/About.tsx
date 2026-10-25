@@ -7,7 +7,7 @@ import { SectionHead } from "./SectionHead";
 // and what's next.
 export function About() {
   return (
-    <section id="about" data-stop="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
+    <section id="about" data-stop="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 pt-20 pb-12 sm:px-8 sm:pt-28 sm:pb-16">
       <SectionHead index="01" label="About" id="about-title" accent="Who" title="I am" />
 
       <div className="mt-14 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
