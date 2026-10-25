@@ -32,9 +32,6 @@ export const about = {
     { label: "Studying", value: "B.Tech CSE, GGSIPU · 2024–2028" },
     { label: "Focus", value: "Backend, system design and AI" },
   ],
-  /** The "unmapped region", now one honest line instead of a whole section. */
-  exploring:
-    "I don’t have my next project yet. I’m spending time on real problems first, looking for one big enough to be worth years and concrete enough that software can change it.",
 };
 
 export const offTheMap = [
