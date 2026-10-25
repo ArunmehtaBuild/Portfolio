@@ -45,6 +45,14 @@ export const certificates: Certificate[] = [
     source: fromFile("IEEE T-Hacks 8.0 certificate PDF", "2026-10-25"),
   },
   {
+    title: "Hack & Seek: Tech Treasure Hunt, Innovision 2025",
+    note: "Second Position, DevComm NSUT",
+    image: "hack-and-seek-nsut.jpg",
+    width: 3560,
+    height: 2520,
+    source: fromFile("Innovision 2025 NSUT certificate PDF", "2026-10-25"),
+  },
+  {
     title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
     note: "Oracle University, August 2025",
     image: "oracle-oci-ai-foundations.jpg",
