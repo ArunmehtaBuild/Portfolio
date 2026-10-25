@@ -320,24 +320,6 @@ html.lenis body {
   overflow: clip;
 }
 
-/* Performance optimization: lazy layout calculations for off-screen sections with accurate estimated sizes */
-#experience {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 1100px;
-}
-#projects {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 2400px;
-}
-#milestones {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 1600px;
-}
-#off-the-board,
-#contact {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 800px;
-}
 
 /* Horizontal sway for the OKEANOS depth layers. */
 @keyframes drift {
