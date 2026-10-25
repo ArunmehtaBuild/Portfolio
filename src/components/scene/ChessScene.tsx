@@ -87,15 +87,29 @@ function usePoseFromScroll(order: string[]) {
     const a = anchors.current;
     if (a.length === 0) return { from: POSES.origin, to: POSES.about, t: 0 };
 
-    const y = window.scrollY + window.innerHeight * 0.45;
+    const scrollY = Math.max(0, window.scrollY);
+    const y = scrollY + window.innerHeight * 0.45;
     let i = 0;
     while (i < a.length - 1 && y >= a[i + 1]) i++;
     const from = POSES[order[i]];
     const to = POSES[order[Math.min(i + 1, order.length - 1)]];
-    const span = (a[i + 1] ?? a[i] + 1) - a[i];
-    // Hold each pose through most of its section, then play the move in the last stretch.
-    const raw = span > 0 ? (y - a[i]) / span : 0;
-    return { from, to, t: smooth(clamp01((raw - 0.45) / 0.55)) };
+
+    let t = 0;
+    if (i === 0) {
+      // Origin section: travels e2 → e4 as user scrolls from top of page towards About.
+      // Starts strictly at t=0 when at the top (scrollY=0) so the pawn rests cleanly on square e2,
+      // and follows the exact organic smooth curve until About reaches its reading band.
+      const moveDistance = Math.max(1, (a[1] ?? window.innerHeight) - window.innerHeight * 0.45);
+      const raw = scrollY / moveDistance;
+      t = smooth(clamp01(raw));
+    } else {
+      // Hold each pose through most of its section, then play the move in the last stretch.
+      const span = (a[i + 1] ?? a[i] + 1) - a[i];
+      const raw = span > 0 ? (y - a[i]) / span : 0;
+      t = smooth(clamp01((raw - 0.45) / 0.55));
+    }
+
+    return { from, to, t };
   };
 }
 
