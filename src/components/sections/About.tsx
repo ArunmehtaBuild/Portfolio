@@ -10,7 +10,7 @@ export function About() {
     <section id="about" data-stop="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
       <SectionHead index="01" label="About" id="about-title" accent="Who" title="I am" />
 
-      <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div className="mt-14 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
           <p className="font-serif text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.12] text-fg [-webkit-text-stroke:0.022em_currentColor]">
             <SplitWords text={about.lead} stagger={0.025} />
@@ -21,27 +21,25 @@ export function About() {
               <p key={p}>{p}</p>
             ))}
           </FadeUp>
-
-
         </div>
 
-        <div className="space-y-10 lg:col-span-5">
-          <div className="mx-auto max-w-[20rem] lg:mx-0 lg:max-w-[22rem]">
+        <div className="flex justify-center lg:col-span-5 lg:justify-end">
+          <div className="w-full max-w-[20rem] lg:max-w-[22rem]">
             <Portrait />
           </div>
-          <FadeUp as="div">
-            <dl className="divide-y divide-line border-y border-line">
-              {about.facts.map((fact) => (
-                <div key={fact.label} className="grid grid-cols-[7.5rem_1fr] gap-4 py-4">
-                  <dt className="label pt-0.5">{fact.label}</dt>
-                  <dd className="text-[1rem] font-medium">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </FadeUp>
-
         </div>
       </div>
+
+      <FadeUp delay={0.25} className="mt-14 border-t border-line pt-8">
+        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          {about.facts.map((fact) => (
+            <div key={fact.label} className="border-l-2 border-accent/40 pl-4 transition-colors hover:border-accent">
+              <dt className="label">{fact.label}</dt>
+              <dd className="mt-1 text-[1rem] font-medium leading-snug">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </FadeUp>
     </section>
   );
 }
