@@ -53,7 +53,8 @@ export function Portrait() {
             alt="Arun Mehta, sitting in an office chair in a white shirt"
             placeholder="blur"
             priority
-            sizes="(min-width: 1024px) 26rem, 22rem"
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 90vw"
             className="h-full w-full object-cover object-[50%_30%]"
           />
         </motion.div>
