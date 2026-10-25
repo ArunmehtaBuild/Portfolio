@@ -300,10 +300,10 @@ export default function ChessScene({ order, onLost }: { order: string[]; onLost:
 
   return (
     <Canvas
-      shadows={mobile ? false : "percentage"}
-      dpr={[1, mobile ? 1 : 1.5]}
+      shadows={false}
+      dpr={[1, 2]}
       camera={{ fov: 32, position: [0, 2, 9], near: 0.1, far: 60 }}
-      gl={{ antialias: !mobile, alpha: true, powerPreference: "default", failIfMajorPerformanceCaveat: false }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
