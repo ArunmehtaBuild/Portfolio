@@ -220,14 +220,14 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     const ivory = document.documentElement.dataset.tone === "ivory";
     fog.current.color.lerp(ivory ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
     const light = lerp(from.light, to.light, t) * (ivory ? 1.15 : 1);
-    key.current.intensity = damp(key.current.intensity, 140 * light, 3, dt);
-    rim.current.intensity = damp(rim.current.intensity, 2 * light, 3, dt);
-    ambient.current.intensity = damp(ambient.current.intensity, (ivory ? 0.35 : 0.1) + 0.25 * light, 3, dt);
+    key.current.intensity = damp(key.current.intensity, 165 * light, 3, dt);
+    rim.current.intensity = damp(rim.current.intensity, 3.2 * light, 3, dt);
+    ambient.current.intensity = damp(ambient.current.intensity, (ivory ? 0.42 : 0.32) + 0.28 * light, 3, dt);
     fog.current.far = damp(fog.current.far, lerp(from.fogFar, to.fogFar, t), 2, dt);
     stones.current.rotation.y = damp(stones.current.rotation.y, t * 0.05, 2, dt);
-    // The angular stones belong to the dark scene; the ivory opening is just board and piece.
+    // The angular stones belong to desktop dark scene; on mobile we keep focus clean on board & piece.
     stoneFade.current = damp(stoneFade.current, ivory ? 0 : 1, 3, dt);
-    stones.current.visible = stoneFade.current > 0.01;
+    stones.current.visible = !mobile && stoneFade.current > 0.01;
     if (stones.current.visible && Math.abs(stoneFade.current - (ivory ? 0 : 1)) > 0.005) {
       stones.current.traverse((o) => {
         if (o instanceof THREE.Mesh) (o.material as THREE.Material).opacity = stoneFade.current;
@@ -239,21 +239,21 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
 
   return (
     <>
-      <fog ref={fog} attach="fog" args={["#f5e6cc", 7, POSES.origin.fogFar]} />
+      <fog ref={fog} attach="fog" args={["#f5e6cc", 14, POSES.origin.fogFar]} />
       <Studio />
-      <ambientLight ref={ambient} intensity={0.3} />
+      <ambientLight ref={ambient} intensity={0.4} />
       <spotLight
         ref={key}
         position={[-2, 8, 6]}
         angle={0.6}
         penumbra={0.85}
-        intensity={140}
+        intensity={165}
         color="#fff1d6"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
       />
-      <directionalLight ref={rim} position={[6, 3, -5]} intensity={2} color="#8fb7ff" />
+      <directionalLight ref={rim} position={[6, 3, -5]} intensity={3.2} color="#8fb7ff" />
 
       <Board />
       <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={1}>
