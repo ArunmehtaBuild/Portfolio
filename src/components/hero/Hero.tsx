@@ -54,7 +54,7 @@ export function Hero() {
             {/* One heavy face for both lines; the surname sits on a gold plate cast like the pawn. */}
             <h1 id="origin-title" className="name-display mt-6 text-[clamp(3.8rem,10.8vw,10.4rem)] leading-[0.92] sm:mt-8">
               <span className="block">
-                <SplitWords text="Arun" immediate delay={0.2} />
+                <SplitWords text="Arun" immediate delay={0.05} />
               </span>
               <span className="mt-[0.08em] block">
                 <span className="relative -ml-[0.1em] inline-block px-[0.1em] pt-[0.06em]">
@@ -64,10 +64,10 @@ export function Hero() {
                     className="gold-plate absolute inset-0 origin-left"
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
                   />
                   <span className="relative">
-                    <SplitWords text="Mehta" immediate delay={0.55} />
+                    <SplitWords text="Mehta" immediate delay={0.2} />
                   </span>
                 </span>
               </span>
@@ -76,7 +76,7 @@ export function Hero() {
         </motion.div>
 
         {/* One row under a hairline: the line about the work and the buttons, then the facts */}
-        <FadeUp immediate delay={0.75} className="border-t border-line pt-7 sm:pt-8">
+        <FadeUp immediate delay={0.3} className="border-t border-line pt-7 sm:pt-8">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="max-w-[34rem] font-serif text-[clamp(1.45rem,2.1vw,1.9rem)] leading-[1.15]">{profile.headline}</p>

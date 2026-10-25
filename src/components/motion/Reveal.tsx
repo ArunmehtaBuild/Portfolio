@@ -28,9 +28,9 @@ export function FadeUp({
     <Tag
       data-reveal=""
       className={className}
-      initial={{ opacity: 0, y: 36, filter: "blur(10px)" }}
+      initial={{ opacity: 0, y: immediate ? 20 : 36, filter: immediate ? "blur(4px)" : "blur(10px)" }}
       {...trigger}
-      transition={{ duration: 1, ease: EASE, delay }}
+      transition={{ duration: immediate ? 0.5 : 1, ease: EASE, delay }}
     >
       {children}
     </Tag>
@@ -66,10 +66,10 @@ export function SplitWords({
             data-reveal=""
             className="inline-block"
             variants={{
-              hidden: { opacity: 0, y: "0.35em", filter: "blur(14px)" },
+              hidden: { opacity: 0, y: "0.35em", filter: immediate ? "blur(6px)" : "blur(14px)" },
               shown: { opacity: 1, y: "0em", filter: "blur(0px)" },
             }}
-            transition={{ duration: 1.1, ease: EASE, delay: delay + i * stagger * 1.6 }}
+            transition={{ duration: immediate ? 0.55 : 1.1, ease: EASE, delay: delay + i * stagger * (immediate ? 1 : 1.6) }}
           >
             {word}
             {i < words.length - 1 ? " " : ""}
