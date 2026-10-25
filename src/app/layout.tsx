@@ -54,14 +54,16 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Arun Mehta | Backend Engineer & Applied AI Developer",
+    default: "Arun Mehta | Engineering Portfolio · Backend & AI",
     template: "%s · Arun Mehta",
   },
   description,
   keywords: [
     "Arun Mehta",
+    "Arun Mehta Portfolio",
+    "Arun Mehta Developer",
     "Backend Engineer",
-    "Applied AI",
+    "Applied AI Developer",
     "Systems Architecture",
     "ML Inference APIs",
     "Next.js",
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "profile",
-    title: "Arun Mehta | Backend Engineer & Applied AI Developer",
+    title: "Arun Mehta | Engineering Portfolio · Backend & AI",
     description,
     url: "/",
     siteName: "Arun Mehta",
@@ -87,7 +89,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arun Mehta | Backend Engineer & Applied AI Developer",
+    title: "Arun Mehta | Engineering Portfolio · Backend & AI",
     description,
   },
 };
