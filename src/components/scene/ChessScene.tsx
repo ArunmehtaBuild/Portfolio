@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Bishop, Knight, Pawn, Queen, useGold } from "./pieces";
-import { boardTexture, contactShadowTexture, stoneTexture } from "./textures";
+import { boardBumpTexture, boardRoughnessTexture, boardTexture, contactShadowTexture, stoneTexture } from "./textures";
 
 /**
  * A gold chess piece travels across a terrazzo board as you scroll the home page:
@@ -142,13 +142,27 @@ function Stone({ points, depth, position, rotation, map }: { points: [number, nu
 
 function Board() {
   const top = useMemo(() => boardTexture(), []);
+  const bump = useMemo(() => boardBumpTexture(), []);
+  const rough = useMemo(() => boardRoughnessTexture(), []);
   const side = useMemo(() => stoneTexture(4), []);
   const materials = useMemo(() => {
-    const edge = new THREE.MeshStandardMaterial({ map: side, roughness: 0.9, color: "#c9ccd3" });
-    const face = new THREE.MeshStandardMaterial({ map: top, roughness: 0.62, metalness: 0.08 });
+    const edge = new THREE.MeshStandardMaterial({
+      map: side,
+      roughness: 0.55,
+      metalness: 0.1,
+      color: "#16171b",
+    });
+    const face = new THREE.MeshStandardMaterial({
+      map: top,
+      bumpMap: bump,
+      bumpScale: 0.0035,
+      roughnessMap: rough,
+      roughness: 0.85,
+      metalness: 0.06,
+    });
     // Box faces: +x, -x, +y (top), -y, +z, -z
     return [edge, edge, face, edge, edge, edge];
-  }, [top, side]);
+  }, [top, bump, rough, side]);
   return (
     <group>
       <mesh position={BOARD} material={materials} receiveShadow castShadow>
