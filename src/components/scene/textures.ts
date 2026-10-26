@@ -169,46 +169,33 @@ export function boardTexture(): THREE.CanvasTexture {
           drawVein(vx1, vy1, vx2, vy2, halo, core, 1.2 + rand() * 2.0);
         }
       } else {
-        // Italian Calacatta Gold marble: luminous alabaster base paired intentionally to elevate polished gold pieces
-        ctx.fillStyle = "#e2dcd2";
+        // Italian Fior di Bosco smoked charcoal marble: perfectly balanced to suit both light ivory and dark ink sections
+        ctx.fillStyle = "#4a4d56";
         ctx.fillRect(x, y, cell, cell);
 
-        // Soft alabaster and warm champagne mineral depth
-        for (let i = 0; i < 5; i++) {
+        // Sedimentary smoked slate and charcoal depth
+        for (let i = 0; i < 4; i++) {
           const cx = x + rand() * cell;
           const cy = y + rand() * cell;
           const cr = 45 + rand() * 95;
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-          g.addColorStop(0, `rgba(${235 + rand() * 15}, ${228 + rand() * 14}, ${218 + rand() * 14}, 0.55)`);
-          g.addColorStop(1, "rgba(210, 202, 192, 0)");
+          g.addColorStop(0, `rgba(${82 + rand() * 16}, ${86 + rand() * 16}, ${96 + rand() * 18}, 0.5)`);
+          g.addColorStop(1, "rgba(55, 58, 66, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(x, y, cell, cell);
         }
 
-        // Feathered smoky slate, Calacatta gold & white quartz veins
+        // Calcite platinum-white & warm gold mineral veins
         const veinCount = 2 + Math.floor(rand() * 2);
         for (let v = 0; v < veinCount; v++) {
-          const veinType = rand();
-          let halo: string;
-          let core: string;
-          if (veinType < 0.4) {
-            // Calacatta gold vein that harmonizes directly with the gold piece
-            halo = "rgba(195, 155, 75, 0.16)";
-            core = "rgba(190, 150, 65, 0.48)";
-          } else if (veinType < 0.75) {
-            // Smoky slate grey vein for classic Italian marble contrast
-            halo = "rgba(125, 132, 145, 0.14)";
-            core = "rgba(110, 118, 130, 0.38)";
-          } else {
-            // Crisp white quartz crystalline seam
-            halo = "rgba(255, 255, 255, 0.22)";
-            core = "rgba(255, 255, 255, 0.72)";
-          }
+          const isGold = rand() > 0.6;
+          const halo = isGold ? "rgba(210, 170, 75, 0.14)" : "rgba(230, 238, 250, 0.15)";
+          const core = isGold ? "rgba(215, 175, 80, 0.45)" : "rgba(238, 244, 255, 0.58)";
           const vx1 = x + (rand() > 0.5 ? 0 : rand() * cell);
           const vy1 = y + (vx1 === x ? rand() * cell : 0);
           const vx2 = x + (rand() > 0.5 ? cell : rand() * cell);
           const vy2 = y + (vx2 === x + cell ? rand() * cell : cell);
-          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.3 + rand() * 2.2);
+          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.3 + rand() * 2.0);
         }
       }
 
