@@ -5,11 +5,11 @@ import { profile } from "@/data/profile";
 import { FadeUp, SplitWords } from "../motion/Reveal";
 
 // Hero: one full screen on the page's centred grid. The name sits low on the left, the gold
-// pawn owns the right half, and a single row under a hairline holds the line about the work,
-// the buttons and three quick facts. Nothing else, so the first screen stays calm.
+// pawn owns the right half, and a single row under a hairline holds the line about the work
+// and the buttons. Nothing else, so the first screen stays calm.
 export function Hero() {
   // The name fades out by window scroll in pixels (the hero is always the top of the page).
-  // The buttons and facts below stay crisp so they can still be read and used.
+  // The buttons below stay crisp so they can still be read and used.
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [40, 520], [1, 0]);
   const y = useTransform(scrollY, [0, 560], [0, -90]);
@@ -20,11 +20,6 @@ export function Hero() {
     ...profile.links,
     { label: "Email", href: `mailto:${profile.email}` },
     ...(profile.resumeHref ? [{ label: "Résumé", href: profile.resumeHref }] : []),
-  ];
-  const facts = [
-    { label: "Currently", value: "Director & COO, Nexera" },
-    { label: "Building", value: "OKEANOS · NETWM · SIH 2026" },
-    { label: "Based in", value: profile.location },
   ];
 
   return (
@@ -75,41 +70,30 @@ export function Hero() {
           </div>
         </motion.div>
 
-        {/* One row under a hairline: the line about the work and the buttons, then the facts */}
+        {/* One row under a hairline: the line about the work and the buttons */}
         <FadeUp immediate delay={0.3} className="border-t border-line pt-7 sm:pt-8">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="max-w-[34rem] font-serif text-[clamp(1.45rem,2.1vw,1.9rem)] leading-[1.15]">{profile.headline}</p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3">
+          <div>
+            <p className="max-w-[34rem] font-serif text-[clamp(1.45rem,2.1vw,1.9rem)] leading-[1.15]">{profile.headline}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3">
+              <a
+                href="#projects"
+                className="group mr-2 inline-flex min-h-[44px] items-center gap-3 rounded-full bg-fg px-6 py-3.5 font-mono text-[0.78rem] font-medium tracking-[0.08em] text-bg uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                See my work
+                <span aria-hidden="true" className="transition-transform group-hover:translate-y-0.5">↓</span>
+              </a>
+              {links.map((link) => (
                 <a
-                  href="#projects"
-                  className="group mr-2 inline-flex min-h-[44px] items-center gap-3 rounded-full bg-fg px-6 py-3.5 font-mono text-[0.78rem] font-medium tracking-[0.08em] text-bg uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  key={link.label}
+                  href={link.href}
+                  {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                  className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-3 font-mono text-[0.74rem] tracking-[0.1em] text-muted uppercase transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  See my work
-                  <span aria-hidden="true" className="transition-transform group-hover:translate-y-0.5">↓</span>
+                  {link.label}
+                  <span aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
                 </a>
-                {links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-3 font-mono text-[0.74rem] tracking-[0.1em] text-muted uppercase transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    {link.label}
-                    <span aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <dl className="grid grid-cols-1 gap-y-3 sm:grid-cols-[repeat(3,auto)] sm:justify-between sm:gap-x-10 lg:justify-end lg:gap-x-14 lg:text-right">
-              {facts.map((f) => (
-                <div key={f.label} className="flex items-baseline justify-between gap-4 sm:block">
-                  <dt className="label">{f.label}</dt>
-                  <dd className="text-[0.95rem] leading-snug font-medium sm:mt-2 sm:text-[1rem] sm:whitespace-nowrap">{f.value}</dd>
-                </div>
               ))}
-            </dl>
+            </div>
           </div>
         </FadeUp>
       </div>
