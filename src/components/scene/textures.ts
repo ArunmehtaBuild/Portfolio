@@ -141,7 +141,7 @@ export function boardTexture(): THREE.CanvasTexture {
 
       if (isDark) {
         // Deep obsidian Nero Marquina marble
-        ctx.fillStyle = "#0c0d11";
+        ctx.fillStyle = "#101217";
         ctx.fillRect(x, y, cell, cell);
 
         // Sedimentary smoky charcoal clouds
@@ -150,8 +150,8 @@ export function boardTexture(): THREE.CanvasTexture {
           const cy = y + rand() * cell;
           const cr = 40 + rand() * 85;
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-          g.addColorStop(0, `rgba(24, 28, 36, ${0.4 + rand() * 0.25})`);
-          g.addColorStop(1, "rgba(24, 28, 36, 0)");
+          g.addColorStop(0, `rgba(28, 33, 42, ${0.4 + rand() * 0.3})`);
+          g.addColorStop(1, "rgba(28, 33, 42, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(x, y, cell, cell);
         }
@@ -160,53 +160,53 @@ export function boardTexture(): THREE.CanvasTexture {
         const veinCount = 1 + Math.floor(rand() * 3);
         for (let v = 0; v < veinCount; v++) {
           const isGold = rand() > 0.65;
-          const halo = isGold ? "rgba(195, 150, 65, 0.1)" : "rgba(210, 218, 230, 0.1)";
-          const core = isGold ? "rgba(205, 165, 75, 0.38)" : "rgba(220, 226, 238, 0.45)";
+          const halo = isGold ? "rgba(205, 160, 75, 0.12)" : "rgba(220, 228, 240, 0.12)";
+          const core = isGold ? "rgba(215, 175, 85, 0.45)" : "rgba(235, 240, 250, 0.55)";
           const vx1 = x + (rand() > 0.5 ? 0 : rand() * cell);
           const vy1 = y + (vx1 === x ? rand() * cell : 0);
           const vx2 = x + (rand() > 0.5 ? cell : rand() * cell);
           const vy2 = y + (vx2 === x + cell ? rand() * cell : cell);
-          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.1 + rand() * 1.8);
+          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.2 + rand() * 2.2);
         }
       } else {
-        // Darker form: Smoked bronze-charcoal travertine marble
-        ctx.fillStyle = "#3c362f";
+        // Warm Travertine / Calacatta cream marble (natural, elegant stone value)
+        ctx.fillStyle = "#cfc5b3";
         ctx.fillRect(x, y, cell, cell);
 
-        // Deep earthy bronze stone depth
-        for (let i = 0; i < 4; i++) {
+        // Warm amber/honey sedimentary depth
+        for (let i = 0; i < 5; i++) {
           const cx = x + rand() * cell;
           const cy = y + rand() * cell;
           const cr = 45 + rand() * 95;
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-          g.addColorStop(0, `rgba(${75 + rand() * 15}, ${66 + rand() * 12}, ${56 + rand() * 10}, 0.5)`);
-          g.addColorStop(1, "rgba(45, 39, 33, 0)");
+          g.addColorStop(0, `rgba(${225 + rand() * 20}, ${215 + rand() * 18}, ${195 + rand() * 18}, 0.55)`);
+          g.addColorStop(1, "rgba(195, 180, 160, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(x, y, cell, cell);
         }
 
-        // Warm amber, honey & platinum mineral veins
+        // Caramel, cinnamon & white quartz veins
         const veinCount = 2 + Math.floor(rand() * 2);
         for (let v = 0; v < veinCount; v++) {
-          const isLight = rand() > 0.55;
-          const halo = isLight ? "rgba(220, 210, 190, 0.12)" : "rgba(165, 130, 80, 0.12)";
-          const core = isLight ? "rgba(215, 205, 185, 0.42)" : "rgba(180, 145, 90, 0.45)";
+          const isWhite = rand() > 0.45;
+          const halo = isWhite ? "rgba(255, 255, 255, 0.22)" : "rgba(165, 132, 95, 0.16)";
+          const core = isWhite ? "rgba(255, 255, 255, 0.7)" : "rgba(155, 122, 85, 0.55)";
           const vx1 = x + (rand() > 0.5 ? 0 : rand() * cell);
           const vy1 = y + (vx1 === x ? rand() * cell : 0);
           const vx2 = x + (rand() > 0.5 ? cell : rand() * cell);
           const vy2 = y + (vx2 === x + cell ? rand() * cell : cell);
-          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.2 + rand() * 2.0);
+          drawVein(vx1, vy1, vx2, vy2, halo, core, 1.4 + rand() * 2.4);
         }
       }
 
       // Tile bevel seam: 2.5px precision cut groove between individual tiles
-      ctx.strokeStyle = isDark ? "rgba(5, 6, 8, 0.96)" : "rgba(12, 10, 8, 0.92)";
+      ctx.strokeStyle = isDark ? "rgba(6, 7, 9, 0.95)" : "rgba(22, 19, 15, 0.88)";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x + 1.25, y + 1.25, cell - 2.5, cell - 2.5);
 
       // Chamfer specular highlight on top and left edge of tile
-      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(255, 255, 255, 0.10)";
-      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(x + 2.5, y + cell - 3);
       ctx.lineTo(x + 2.5, y + 2.5);
