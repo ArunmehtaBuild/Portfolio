@@ -141,7 +141,7 @@ export function boardTexture(): THREE.CanvasTexture {
 
       if (isDark) {
         // Deep obsidian Nero Marquina marble
-        ctx.fillStyle = "#0e1015";
+        ctx.fillStyle = "#0c0e12";
         ctx.fillRect(x, y, cell, cell);
 
         // Sedimentary smoky charcoal clouds
@@ -150,8 +150,8 @@ export function boardTexture(): THREE.CanvasTexture {
           const cy = y + rand() * cell;
           const cr = 40 + rand() * 85;
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-          g.addColorStop(0, `rgba(26, 30, 38, ${0.4 + rand() * 0.28})`);
-          g.addColorStop(1, "rgba(26, 30, 38, 0)");
+          g.addColorStop(0, `rgba(24, 28, 36, ${0.4 + rand() * 0.28})`);
+          g.addColorStop(1, "rgba(24, 28, 36, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(x, y, cell, cell);
         }
@@ -169,28 +169,41 @@ export function boardTexture(): THREE.CanvasTexture {
           drawVein(vx1, vy1, vx2, vy2, halo, core, 1.2 + rand() * 2.0);
         }
       } else {
-        // Subtly darker smoked alabaster / antique travertine marble
-        ctx.fillStyle = "#aca290";
+        // Italian Calacatta Gold marble: luminous alabaster base paired intentionally to elevate polished gold pieces
+        ctx.fillStyle = "#e2dcd2";
         ctx.fillRect(x, y, cell, cell);
 
-        // Warm earthy stone depth
+        // Soft alabaster and warm champagne mineral depth
         for (let i = 0; i < 5; i++) {
           const cx = x + rand() * cell;
           const cy = y + rand() * cell;
           const cr = 45 + rand() * 95;
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-          g.addColorStop(0, `rgba(${188 + rand() * 18}, ${176 + rand() * 16}, ${155 + rand() * 15}, 0.5)`);
-          g.addColorStop(1, "rgba(160, 148, 130, 0)");
+          g.addColorStop(0, `rgba(${235 + rand() * 15}, ${228 + rand() * 14}, ${218 + rand() * 14}, 0.55)`);
+          g.addColorStop(1, "rgba(210, 202, 192, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(x, y, cell, cell);
         }
 
-        // Caramel, cinnamon & white quartz veins
+        // Feathered smoky slate, Calacatta gold & white quartz veins
         const veinCount = 2 + Math.floor(rand() * 2);
         for (let v = 0; v < veinCount; v++) {
-          const isWhite = rand() > 0.45;
-          const halo = isWhite ? "rgba(255, 255, 255, 0.18)" : "rgba(150, 120, 85, 0.16)";
-          const core = isWhite ? "rgba(255, 255, 255, 0.65)" : "rgba(145, 115, 80, 0.52)";
+          const veinType = rand();
+          let halo: string;
+          let core: string;
+          if (veinType < 0.4) {
+            // Calacatta gold vein that harmonizes directly with the gold piece
+            halo = "rgba(195, 155, 75, 0.16)";
+            core = "rgba(190, 150, 65, 0.48)";
+          } else if (veinType < 0.75) {
+            // Smoky slate grey vein for classic Italian marble contrast
+            halo = "rgba(125, 132, 145, 0.14)";
+            core = "rgba(110, 118, 130, 0.38)";
+          } else {
+            // Crisp white quartz crystalline seam
+            halo = "rgba(255, 255, 255, 0.22)";
+            core = "rgba(255, 255, 255, 0.72)";
+          }
           const vx1 = x + (rand() > 0.5 ? 0 : rand() * cell);
           const vy1 = y + (vx1 === x ? rand() * cell : 0);
           const vx2 = x + (rand() > 0.5 ? cell : rand() * cell);
