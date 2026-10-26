@@ -223,25 +223,25 @@ export function boardTexture(): THREE.CanvasTexture {
     ctx.fillRect(rand() * size, rand() * size, sz, sz);
   }
 
-  // 3. Polished brass perimeter frame with double inlays
+  // 3. Antique burnished brass perimeter frame with double inlays
   // Outer brass band
-  ctx.strokeStyle = "#c89d42";
-  ctx.lineWidth = 7;
-  ctx.strokeRect(5.5, 5.5, size - 11, size - 11);
+  ctx.strokeStyle = "#b88a38";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(5, 5, size - 10, size - 10);
 
-  // High-reflection core line
-  ctx.strokeStyle = "#f3db92";
+  // Soft warm gold core line
+  ctx.strokeStyle = "#caa045";
   ctx.lineWidth = 2;
   ctx.strokeRect(5, 5, size - 10, size - 10);
 
   // Ebony separation line
-  ctx.strokeStyle = "#101216";
+  ctx.strokeStyle = "#0c0e12";
   ctx.lineWidth = 2.5;
   ctx.strokeRect(12, 12, size - 24, size - 24);
 
   // Inner fine brass hairline
-  ctx.strokeStyle = "#d4af37";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#a37a28";
+  ctx.lineWidth = 2;
   ctx.strokeRect(16, 16, size - 32, size - 32);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -309,8 +309,8 @@ export function boardBumpTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Procedural roughness map: polished brass inlays are highly reflective,
- * stone squares are satin-honed, and grout joints are matte.
+ * Procedural roughness map: satin honed stone finish that prevents harsh specular glare,
+ * with antique brass inlays and matte grout joints.
  */
 export function boardRoughnessTexture(): THREE.CanvasTexture {
   if (roughnessCache) return roughnessCache;
@@ -321,8 +321,8 @@ export function boardRoughnessTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d")!;
   const cell = size / 8;
 
-  // Satin honed stone surface (~0.32 roughness)
-  ctx.fillStyle = "#525252";
+  // Satin honed stone surface (~0.55 roughness: eliminates hot white specular glare)
+  ctx.fillStyle = "#8c8c8c";
   ctx.fillRect(0, 0, size, size);
 
   for (let r = 0; r < 8; r++) {
@@ -330,19 +330,19 @@ export function boardRoughnessTexture(): THREE.CanvasTexture {
       const x = c * cell;
       const y = r * cell;
 
-      // Matte grout groove between tiles (~0.75 roughness)
-      ctx.strokeStyle = "#bfbfbf";
+      // Matte grout groove between tiles (~0.82 roughness)
+      ctx.strokeStyle = "#d0d0d0";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x + 1.25, y + 1.25, cell - 2.5, cell - 2.5);
     }
   }
 
-  // Shiny reflective brass inlays (~0.12 roughness)
-  ctx.strokeStyle = "#1e1e1e";
+  // Antique brass inlays (~0.35 roughness: rich satin gleam without harsh mirror shine)
+  ctx.strokeStyle = "#585858";
   ctx.lineWidth = 4.5;
   ctx.strokeRect(3, 3, size - 6, size - 6);
 
-  ctx.strokeStyle = "#222222";
+  ctx.strokeStyle = "#606060";
   ctx.lineWidth = 2;
   ctx.strokeRect(9, 9, size - 18, size - 18);
 
