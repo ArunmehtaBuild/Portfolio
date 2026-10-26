@@ -26,7 +26,11 @@ export const about = {
     "Beyond Nexera, I’ve worked across ML, ocean science, cybersecurity and fintech. At Smart India Hackathon 2026 I built the backends for OKEANOS and NETWM, serving machine-learning models through APIs that hold up under real use.",
     "My work sits where backend, systems and AI meet. I’m a third-year CSE student in Delhi, and I’d rather ship something small that works than plan something big that doesn’t.",
   ],
-
+  facts: [
+    { label: "Currently", value: "Director & COO, Nexera" },
+    { label: "Building", value: "OKEANOS · NETWM · SIH 2026" },
+    { label: "Based in", value: profile.location },
+  ],
 };
 
 export const offTheMap = [
