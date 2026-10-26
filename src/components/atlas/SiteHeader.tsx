@@ -52,11 +52,11 @@ export function SiteHeader() {
 
         {/* Phones: the current section's name instead of the full nav. */}
         <div
-          className="flex items-center gap-2 rounded-full border border-line/60 bg-card/45 px-2.5 py-1 font-mono text-[0.68rem] tracking-[0.12em] uppercase backdrop-blur-sm lg:hidden"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-line/60 bg-card/45 px-2.5 py-1 font-mono text-[0.68rem] tracking-[0.1em] uppercase backdrop-blur-sm lg:hidden"
           aria-hidden="true"
         >
           <span className="text-accent font-semibold">{String(index).padStart(2, "0")}</span>
-          <span className="relative h-4 w-24 overflow-hidden">
+          <span className="relative h-4 w-20 overflow-hidden">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={current.id}
