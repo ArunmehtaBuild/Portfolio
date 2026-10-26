@@ -32,14 +32,14 @@ export function Portrait() {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
-      className="group relative mx-auto w-full max-w-[20rem] sm:max-w-[22rem] lg:max-w-[24rem]"
+      className="relative mx-auto w-full max-w-[22rem] lg:max-w-none"
     >
       <motion.div
         data-reveal=""
         initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
         animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
         transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1], delay: 0.35 }}
-        className="relative aspect-[3/4] overflow-hidden rounded-[1.25rem] border border-line/90 bg-card shadow-[0_20px_50px_-15px_rgba(22,18,12,0.15)] transition-shadow duration-500 group-hover:shadow-[0_24px_60px_-12px_rgba(22,18,12,0.22)]"
+        className="relative aspect-[3/4] overflow-hidden rounded-[1.25rem] border border-line/90 bg-card shadow-[0_20px_50px_-15px_rgba(22,18,12,0.15)] transition-shadow duration-500 hover:shadow-[0_24px_60px_-12px_rgba(22,18,12,0.22)]"
       >
         <motion.div
           data-reveal=""
@@ -66,14 +66,9 @@ export function Portrait() {
         />
         {/* Corner ticks */}
         {["top-3 left-3 border-t border-l", "top-3 right-3 border-t border-r", "bottom-3 left-3 border-b border-l", "bottom-3 right-3 border-b border-r"].map((c) => (
-          <span key={c} aria-hidden="true" className={`absolute size-4 sm:size-5 border-accent/80 transition-colors duration-300 group-hover:border-accent ${c}`} />
+          <span key={c} aria-hidden="true" className={`absolute size-4 sm:size-5 border-accent/80 transition-colors duration-300 hover:border-accent ${c}`} />
         ))}
       </motion.div>
-
-      <figcaption className="mt-2.5 flex items-center justify-between px-1 font-mono text-[0.66rem] sm:text-[0.68rem] tracking-[0.14em] text-muted uppercase">
-        <span>Specimen · 01</span>
-        <span>Arun Mehta</span>
-      </figcaption>
     </motion.figure>
   );
 }
