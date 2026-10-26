@@ -26,7 +26,7 @@ export function About() {
         </div>
 
         <div className="flex justify-center lg:col-span-5 lg:justify-end">
-          <div className="w-full">
+          <div className="w-full max-w-[20rem] lg:max-w-[22rem]">
             <Portrait />
           </div>
         </div>
