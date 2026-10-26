@@ -135,7 +135,7 @@ function Stone({ points, depth, position, rotation, map }: { points: [number, nu
   }, [points, depth]);
   return (
     <mesh geometry={geometry} position={position} rotation={rotation} castShadow receiveShadow>
-      <meshStandardMaterial map={map} roughness={0.88} metalness={0.05} color="#d6d9e0" transparent />
+      <meshStandardMaterial map={map} roughness={0.88} metalness={0.05} color="#1a1d24" transparent />
     </mesh>
   );
 }
@@ -145,7 +145,8 @@ function Board() {
   const bump = useMemo(() => boardBumpTexture(), []);
   const rough = useMemo(() => boardRoughnessTexture(), []);
   const side = useMemo(() => stoneTexture(4), []);
-  const materials = useMemo(() => {
+
+  const [faceMat, edgeMat] = useMemo(() => {
     const edge = new THREE.MeshStandardMaterial({
       map: side,
       roughness: 0.55,
@@ -160,9 +161,22 @@ function Board() {
       roughness: 0.85,
       metalness: 0.06,
     });
-    // Box faces: +x, -x, +y (top), -y, +z, -z
-    return [edge, edge, face, edge, edge, edge];
+    return [face, edge];
   }, [top, bump, rough, side]);
+
+  const materials = useMemo(
+    () => [edgeMat, edgeMat, faceMat, edgeMat, edgeMat, edgeMat],
+    [edgeMat, faceMat]
+  );
+
+  const whiteColor = useMemo(() => new THREE.Color("#ffffff"), []);
+  const darkColor = useMemo(() => new THREE.Color("#828894"), []);
+
+  useFrame((_, dt) => {
+    const ivory = typeof document !== "undefined" && document.documentElement.dataset.tone === "ivory";
+    faceMat.color.lerp(ivory ? whiteColor : darkColor, 1 - Math.exp(-3 * dt));
+  });
+
   return (
     <group>
       <mesh position={BOARD} material={materials} receiveShadow castShadow>
