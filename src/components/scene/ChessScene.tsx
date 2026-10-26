@@ -135,7 +135,7 @@ function Stone({ points, depth, position, rotation, map }: { points: [number, nu
   }, [points, depth]);
   return (
     <mesh geometry={geometry} position={position} rotation={rotation} castShadow receiveShadow>
-      <meshStandardMaterial map={map} roughness={0.88} metalness={0.05} color="#1a1d24" transparent />
+      <meshStandardMaterial map={map} roughness={0.88} metalness={0.05} color="#d6d9e0" transparent />
     </mesh>
   );
 }
@@ -145,8 +145,7 @@ function Board() {
   const bump = useMemo(() => boardBumpTexture(), []);
   const rough = useMemo(() => boardRoughnessTexture(), []);
   const side = useMemo(() => stoneTexture(4), []);
-
-  const [faceMat, edgeMat] = useMemo(() => {
+  const materials = useMemo(() => {
     const edge = new THREE.MeshStandardMaterial({
       map: side,
       roughness: 0.55,
@@ -161,22 +160,9 @@ function Board() {
       roughness: 0.85,
       metalness: 0.06,
     });
-    return [face, edge];
+    // Box faces: +x, -x, +y (top), -y, +z, -z
+    return [edge, edge, face, edge, edge, edge];
   }, [top, bump, rough, side]);
-
-  const materials = useMemo(
-    () => [edgeMat, edgeMat, faceMat, edgeMat, edgeMat, edgeMat],
-    [edgeMat, faceMat]
-  );
-
-  const whiteColor = useMemo(() => new THREE.Color("#ffffff"), []);
-  const darkColor = useMemo(() => new THREE.Color("#828894"), []);
-
-  useFrame((_, dt) => {
-    const ivory = typeof document !== "undefined" && document.documentElement.dataset.tone === "ivory";
-    faceMat.color.lerp(ivory ? whiteColor : darkColor, 1 - Math.exp(-3 * dt));
-  });
-
   return (
     <group>
       <mesh position={BOARD} material={materials} receiveShadow castShadow>
@@ -325,7 +311,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
     fog.current.color.lerp(ivory ? FOG_IVORY : FOG_DARK, 1 - Math.exp(-3 * dt));
     const light = lerp(from.light, to.light, t) * (ivory ? 1.15 : 1);
     key.current.intensity = damp(key.current.intensity, 165 * light, 3, dt);
-    rim.current.intensity = damp(rim.current.intensity, 3.2 * light, 3, dt);
+    rim.current.intensity = damp(rim.current.intensity, 1.2 * light, 3, dt);
     ambient.current.intensity = damp(ambient.current.intensity, (ivory ? 0.42 : 0.32) + 0.28 * light, 3, dt);
     fog.current.far = damp(fog.current.far, lerp(from.fogFar, to.fogFar, t), 2, dt);
     stones.current.rotation.y = damp(stones.current.rotation.y, t * 0.05, 2, dt);
@@ -357,7 +343,7 @@ function World({ order, mobile }: { order: string[]; mobile: boolean }) {
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
       />
-      <directionalLight ref={rim} position={[6, 3, -5]} intensity={3.2} color="#8fb7ff" />
+      <directionalLight ref={rim} position={[0.5, 6.5, -4.5]} intensity={1.2} color="#a4c2f4" />
 
       <Board />
       <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={1}>
