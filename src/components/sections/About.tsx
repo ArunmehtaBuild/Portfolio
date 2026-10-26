@@ -33,7 +33,7 @@ export function About() {
       </div>
 
       <FadeUp delay={0.25} className="mt-16 border-t border-line/80 pt-8 sm:mt-20 sm:pt-10">
-        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8 lg:gap-12">
+        <dl className="grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8 lg:gap-10">
           {about.facts.map((fact) => (
             <div
               key={fact.label}
