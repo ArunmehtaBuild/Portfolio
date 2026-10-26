@@ -24,7 +24,7 @@ export function Hero() {
 
   return (
     <section id="origin" data-stop="origin" aria-labelledby="origin-title" className="relative isolate overflow-hidden">
-      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col px-5 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-10">
+      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col px-5 pt-20 pb-12 sm:px-8 sm:pt-28 sm:pb-10">
         {/* Landscape screens: the board fades into the page above the hairline, so the details
             sit on clean ground, like a caption under the picture. */}
         <div aria-hidden="true" className="hero-fade-bottom pointer-events-none absolute inset-x-[-50vw] bottom-0 -z-10" />
@@ -33,7 +33,7 @@ export function Hero() {
 
         {/* The name sits low, just above the hairline, so name and board fill the top three
             quarters of the screen and the details sit below. */}
-        <motion.div style={{ opacity, y, filter }} className="flex flex-1 flex-col justify-end pt-10 pb-8 sm:pb-12">
+        <motion.div style={{ opacity, y, filter }} className="flex flex-1 flex-col justify-end pt-6 pb-6 sm:pt-10 sm:pb-12">
           <div className="relative max-w-2xl lg:max-w-3xl">
             {/* Portrait screens: the board fades out just above the text. */}
             <div aria-hidden="true" className="hero-fade-text pointer-events-none absolute inset-x-[-50vw] -top-20 -z-10 h-[200vh]" />
@@ -73,7 +73,7 @@ export function Hero() {
         {/* One row under a hairline: the line about the work and the buttons */}
         <FadeUp immediate delay={0.3} className="border-t border-line/80 pt-6 sm:pt-8">
           <div className="flex flex-col gap-6 lg:max-w-2xl">
-            <p className="font-serif text-[clamp(1.45rem,2.1vw,1.95rem)] leading-[1.28] tracking-[-0.01em] text-fg/90">
+            <p className="font-serif text-[clamp(1.3rem,2.1vw,1.95rem)] leading-[1.28] tracking-[-0.01em] text-fg/90 [text-wrap:balance]">
               {profile.headline}
             </p>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
