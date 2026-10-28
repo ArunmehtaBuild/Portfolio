@@ -41,8 +41,8 @@ export const nexera = {
       text: "I oversee core departments and coordinate the workflows that keep Nexera running, from paid batches to the IPUNEX YouTube channel.",
     },
     {
-      title: "Site content",
-      text: "I own the workflow for everything that goes on the site.",
+      title: "Site Content",
+      text: "I manage the content workflow for the platform, coordinating what gets published and making sure students have access to the right learning materials.",
     },
     {
       title: "Batch launches",
