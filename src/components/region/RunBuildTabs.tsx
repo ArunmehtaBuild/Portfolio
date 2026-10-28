@@ -73,18 +73,6 @@ export function RunBuildTabs({ run, build }: Props) {
                 <span className="mt-3 block text-[0.98rem] leading-[1.6] text-muted">
                   <RichText text={item.text} />
                 </span>
-                {item.skills && item.skills.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {item.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-sans text-[0.75rem] font-medium text-fg/80 backdrop-blur-xs transition-colors hover:border-accent/40 hover:text-fg"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </motion.li>
             ))}
           </motion.ol>
@@ -101,18 +89,6 @@ export function RunBuildTabs({ run, build }: Props) {
                 <span className="block text-[1.2rem] font-semibold text-fg">{item.title}</span>
               </div>
               <span className="mt-3 block text-[0.98rem] leading-[1.6] text-muted">{item.text}</span>
-              {item.skills && item.skills.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {item.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-sans text-[0.75rem] font-medium text-fg/80"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              )}
             </li>
           ))}
         </ol>
