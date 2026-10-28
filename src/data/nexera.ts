@@ -92,8 +92,10 @@ export const nexera = {
       skills: ["Authentication", "UI Development"],
     },
     {
-      heading: "Content delivery and infrastructure",
-      text: "I manage how lectures and paid notes are delivered through Bunny, along with the rest of the setup that gets content to students smoothly.",
+      heading: "Content Delivery & Infrastructure",
+      title: "Content Delivery & Infrastructure",
+      text: "Worked on the infrastructure behind lecture and paid-note delivery through Bunny, helping ensure learning materials reach students reliably.",
+      skills: ["Bunny", "Content Delivery", "Infrastructure"],
     },
   ],
 
