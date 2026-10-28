@@ -5,7 +5,7 @@ export const profile = {
   /** Chips under the name. */
   tagline: ["B.Tech CSE", "Backend · Systems · AI"],
   /** The hero line. Kept modest: a student who runs things and builds things. */
-  headline: "I like understanding how systems work, and then building them.",
+  headline: "Always exploring, always learning.",
   subline: "Backends, APIs and the infrastructure underneath. I study CSE at GGSIPU, and I'm part of the team at Nexera.",
   location: "New Delhi, India",
   email: "arunmehta2812@gmail.com",
