@@ -86,8 +86,10 @@ export const nexera = {
       skills: ["Dashboard Engineering", "APIs", "Data Filtering"],
     },
     {
-      heading: "Sign-in and sign-up",
-      text: "I worked on the sign-in and sign-up flow, the first screens every student meets on the platform.",
+      heading: "Authentication Flows",
+      title: "Authentication Flows",
+      text: "Worked on the sign-in and sign-up experience, implementing the entry points students use to access the platform and making the authentication flow part of a consistent product experience.",
+      skills: ["Authentication", "UI Development"],
     },
     {
       heading: "Content delivery and infrastructure",
