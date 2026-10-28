@@ -50,7 +50,7 @@ export const nexera = {
     },
     {
       title: "Campus Ambassador Program",
-      text: "I designed the program’s full workflow, then built the system behind it.",
+      text: "I designed the program's workflow and built the system behind it, turning the process into something the team can manage and run.",
     },
   ] satisfies WorkItem[],
 
