@@ -7,7 +7,7 @@ import { SectionHead } from "./SectionHead";
 
 // Work experience. Kept separate from Projects: this is the role Arun holds, not a team build.
 export function Experience() {
-  const build = nexera.building.map((b) => ({ title: b.heading, text: b.text, skills: b.skills }));
+  const build = nexera.building.map((b) => ({ title: b.heading, text: b.text }));
 
   return (
     <section id="experience" data-stop="experience" aria-labelledby="experience-title" className="mx-auto max-w-7xl px-5 pt-12 pb-24 sm:px-8 sm:pt-16 sm:pb-32">
