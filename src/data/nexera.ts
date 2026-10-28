@@ -37,8 +37,8 @@ export const nexera = {
 
   running: [
     {
-      title: "Departments and workflows",
-      text: "I manage the core departments and the workflows that keep Nexera moving, from our paid batches to the IPUNEX YouTube channel.",
+      title: "Departments & Workflows",
+      text: "I oversee core departments and coordinate the workflows that keep Nexera running, from paid batches to the IPUNEX YouTube channel.",
     },
     {
       title: "Site content",
