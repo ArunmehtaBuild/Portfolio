@@ -94,10 +94,25 @@ export function RunBuildTabs({ run, build }: Props) {
       {/* Without JS the tabs can't switch, so list the engineering side too. */}
       <noscript>
         <ol className="mt-3 grid gap-3 md:grid-cols-2">
-          {build.map((item) => (
-            <li key={item.title} className="rounded-2xl border border-line bg-card p-6">
-              <span className="block text-[1.2rem] font-semibold">{item.title}</span>
-              <span className="mt-2 block text-muted">{item.text}</span>
+          {build.map((item, i) => (
+            <li key={item.title} className="flex flex-col rounded-2xl border border-line bg-card p-6">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[0.82rem] font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="block text-[1.2rem] font-semibold text-fg">{item.title}</span>
+              </div>
+              <span className="mt-3 block text-[0.98rem] leading-[1.6] text-muted">{item.text}</span>
+              {item.skills && item.skills.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {item.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-sans text-[0.75rem] font-medium text-fg/80"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ol>
