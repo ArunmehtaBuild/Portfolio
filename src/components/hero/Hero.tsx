@@ -73,7 +73,7 @@ export function Hero() {
         {/* One row under a hairline: the line about the work and the buttons */}
         <FadeUp immediate delay={0.3} className="border-t border-line/80 pt-6 sm:pt-8">
           <div className="flex flex-col gap-6 lg:max-w-2xl">
-            <p className="font-serif text-[clamp(1.3rem,2.1vw,1.95rem)] leading-[1.28] tracking-[-0.01em] text-fg/90 [text-wrap:balance]">
+            <p className="font-serif text-[clamp(1.55rem,2.8vw,2.35rem)] leading-[1.2] tracking-[-0.015em] text-fg [text-wrap:balance]">
               {profile.headline}
             </p>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
