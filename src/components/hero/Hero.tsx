@@ -71,8 +71,8 @@ export function Hero() {
         </motion.div>
 
         {/* One row under a hairline: the line about the work and the buttons */}
-        <FadeUp immediate delay={0.3} className="border-t border-line/80 pt-6 sm:pt-8">
-          <div className="flex flex-col gap-6 lg:max-w-2xl">
+        <FadeUp immediate delay={0.3} className="border-t border-line/80 pt-7 sm:pt-9">
+          <div className="flex flex-col gap-7 sm:gap-8 max-w-xl lg:max-w-2xl">
             <p className="font-serif text-[clamp(1.55rem,2.8vw,2.35rem)] leading-[1.2] tracking-[-0.015em] text-fg [text-wrap:balance]">
               {profile.headline}
             </p>
