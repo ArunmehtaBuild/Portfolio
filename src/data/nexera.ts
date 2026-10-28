@@ -82,7 +82,7 @@ export const nexera = {
     {
       heading: "Super Admin Dashboard",
       title: "Super Admin Dashboard",
-      text: "Reworked the admin panel into a tabbed dashboard for revenue reporting, user management, password resets, and access control, with course-level sales and date filters backed by API endpoints.",
+      text: "Built a tabbed dashboard from the ground up for revenue reporting, user management, password resets, and access control. Added course-level sales breakdowns and date filters, backed by API endpoints to help the team track platform performance.",
       skills: ["Dashboard Engineering", "APIs", "Data Filtering"],
     },
     {
