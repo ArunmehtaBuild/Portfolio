@@ -45,8 +45,8 @@ export const nexera = {
       text: "I manage the content workflow for the platform, coordinating what gets published and making sure students have access to the right learning materials.",
     },
     {
-      title: "Batch launches",
-      text: "I run launches end to end: getting notes and lectures ready, coordinating the people who make them, and making sure students have a smooth experience from enrolment to exam day.",
+      title: "Batch Launches",
+      text: "I coordinate batch launches end to end, bringing together content, people, and timelines to give students a smooth experience from enrolment to exams.",
     },
     {
       title: "Campus Ambassador Program",
