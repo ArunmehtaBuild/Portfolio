@@ -77,25 +77,21 @@ export const nexera = {
       heading: "Campus Ambassador System",
       title: "Campus Ambassador System",
       text: "Designed the workflow and built its UI and backend, connecting the database to manage the ambassador process in one system.",
-      skills: ["UI Development", "Backend Logic", "Database Integration"],
     },
     {
       heading: "Super Admin Dashboard",
       title: "Super Admin Dashboard",
       text: "Built a tabbed dashboard from the ground up for revenue reporting, user management, password resets, and access control. Added course-level sales breakdowns and date filters, backed by API endpoints to help the team track platform performance.",
-      skills: ["Dashboard Engineering", "APIs", "Data Filtering"],
     },
     {
       heading: "Authentication Flows",
       title: "Authentication Flows",
       text: "Worked on the sign-in and sign-up experience, implementing the entry points students use to access the platform and making the authentication flow part of a consistent product experience.",
-      skills: ["Authentication", "UI Development"],
     },
     {
       heading: "Content Delivery & Infrastructure",
       title: "Content Delivery & Infrastructure",
       text: "Worked on the infrastructure behind lecture and paid-note delivery through Bunny, helping ensure learning materials reach students reliably.",
-      skills: ["Bunny", "Content Delivery", "Infrastructure"],
     },
   ],
 
