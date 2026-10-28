@@ -91,7 +91,7 @@ export const nexera = {
     {
       heading: "Content Delivery & Infrastructure",
       title: "Content Delivery & Infrastructure",
-      text: "Worked on the infrastructure behind lecture and paid-note delivery through Bunny, helping ensure learning materials reach students reliably.",
+      text: "I manage the infrastructure behind lecture and paid-note delivery through Bunny, helping ensure learning materials reach students reliably.",
     },
   ],
 
