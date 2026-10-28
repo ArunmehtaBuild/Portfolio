@@ -34,6 +34,7 @@ export type Rich = string;
 export interface WorkItem {
   title: string;
   text: Rich;
+  skills?: string[];
 }
 
 /** Colour theme for a region; values live in globals.css as [data-tone=...]. */
