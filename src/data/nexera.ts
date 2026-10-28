@@ -80,8 +80,10 @@ export const nexera = {
       skills: ["UI Development", "Backend Logic", "Database Integration"],
     },
     {
-      heading: "Super-admin panel",
-      text: "I rebuilt it as a tabbed dashboard for revenue, user creation, password resets and access control, with revenue split by SkillX and IPUNEX, course-by-course sales, date filters and the backend endpoint behind it. The team can now see which courses are working.",
+      heading: "Super Admin Dashboard",
+      title: "Super Admin Dashboard",
+      text: "Reworked the admin panel into a tabbed dashboard for revenue reporting, user management, password resets, and access control, with course-level sales and date filters backed by API endpoints.",
+      skills: ["Dashboard Engineering", "APIs", "Data Filtering"],
     },
     {
       heading: "Sign-in and sign-up",
