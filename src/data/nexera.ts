@@ -74,8 +74,10 @@ export const nexera = {
 
   building: [
     {
-      heading: "Campus Ambassador system",
-      text: "I designed the program’s workflow, then built its UI and backend, connected to the database, so the process became the system we actually run.",
+      heading: "Campus Ambassador System",
+      title: "Campus Ambassador System",
+      text: "Designed the workflow and built its UI and backend, connecting the database to manage the ambassador process in one system.",
+      skills: ["UI Development", "Backend Logic", "Database Integration"],
     },
     {
       heading: "Super-admin panel",
