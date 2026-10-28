@@ -64,15 +64,27 @@ export function RunBuildTabs({ run, build }: Props) {
                   shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
                   gone: { opacity: 0, y: -12, transition: { duration: 0.18 } },
                 }}
-                className="group mb-3 flex break-inside-avoid gap-5 rounded-2xl border border-line bg-card p-6 transition-colors hover:border-accent"
+                className="group mb-3 flex break-inside-avoid flex-col rounded-2xl border border-line bg-card p-6 transition-colors hover:border-accent"
               >
-                <span className="font-mono text-[0.72rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block text-[1.2rem] leading-tight font-semibold">{item.title}</span>
-                  <span className="mt-2 block text-[0.98rem] leading-[1.6] text-muted">
-                    <RichText text={item.text} />
-                  </span>
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-[0.82rem] font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="block text-[1.2rem] leading-tight font-semibold text-fg">{item.title}</span>
+                </div>
+                <span className="mt-3 block text-[0.98rem] leading-[1.6] text-muted">
+                  <RichText text={item.text} />
                 </span>
+                {item.skills && item.skills.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {item.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-sans text-[0.75rem] font-medium text-fg/80 backdrop-blur-xs transition-colors hover:border-accent/40 hover:text-fg"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </motion.li>
             ))}
           </motion.ol>
