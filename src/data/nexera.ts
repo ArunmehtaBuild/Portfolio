@@ -33,7 +33,7 @@ export const nexera = {
     "A GGSIPU semester asks a lot of students, and the help they need is scattered across group chats, random PDFs and one-shot videos. It’s hard to know what to study, where to find it, or who to ask.",
 
   whatNexeraDoes:
-    "Nexera brings academics, skills, and student communities into one ecosystem. **IPUNEX** offers exam-focused batches alongside free notes, PYQs, lectures, and other learning resources. **SkillX** offers skill-development batches beyond the university curriculum, while **IPUClan** connects students and college communities across GGSIPU.",
+    "Nexera brings academics, skills, and student communities into one ecosystem. **IPUNEX** offers exam-focused batches alongside free notes, PYQs, lectures, and other learning resources.\n\n**SkillX** offers skill-development batches beyond the university curriculum, while **IPUClan** connects students and college communities across GGSIPU.",
 
   running: [
     {
