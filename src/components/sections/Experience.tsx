@@ -20,9 +20,13 @@ export function Experience() {
             <p className="label">{nexera.period}</p>
             <h3 className="wide mt-4 text-[clamp(2.2rem,4vw,3rem)] leading-none">{nexera.project}</h3>
             <p className="mt-3 text-[1.15rem] font-semibold">{nexera.role}</p>
-            <p className="mt-5 text-[1rem] leading-[1.65] text-muted">
-              <RichText text={nexera.whatNexeraDoes} />
-            </p>
+            <div className="mt-5 space-y-3 text-[1rem] leading-[1.65] text-muted">
+              {nexera.whatNexeraDoes.split("\n\n").map((para, i) => (
+                <p key={i}>
+                  <RichText text={para} />
+                </p>
+              ))}
+            </div>
             <a
               href={nexera.href}
               target="_blank"
