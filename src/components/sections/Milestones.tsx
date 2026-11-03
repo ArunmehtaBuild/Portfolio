@@ -6,7 +6,7 @@ import { milestones } from "@/data/milestones";
 import { CertificateModal, type ModalEvidence } from "../milestones/CertificateModal";
 import { CredentialCard } from "../milestones/CredentialCard";
 import { MilestoneCard } from "../milestones/MilestoneCard";
-import { SectionHead } from "./SectionHead";
+import { SplitWords } from "../motion/Reveal";
 
 type TabFilter = "all" | "competitions" | "certifications";
 
@@ -91,10 +91,10 @@ export function Milestones() {
           </p>
           <h2 id="milestones-title" className="mt-5 flex flex-wrap items-baseline gap-x-4 leading-[0.95]">
             <span className="font-serif text-[clamp(2.8rem,6.4vw,5.4rem)] text-accent italic">
-              My
+              <SplitWords text="My" />
             </span>
             <span className="wide text-[clamp(2.3rem,5.6vw,4.6rem)] font-black">
-              Milestones
+              <SplitWords text="Milestones" delay={0.1} />
             </span>
           </h2>
         </div>
@@ -206,17 +206,40 @@ export function Milestones() {
 
       {/* Moving Tiles Horizontal Carousel Track */}
       <div
-        className="relative mt-8 -mx-5 px-5 sm:-mx-8 sm:px-8"
+        className="relative mt-8 -mx-5 px-5 sm:-mx-8 sm:px-8 group/track"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => setIsPaused(false)}
       >
+        {/* Soft edge gradient fades */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-12 bg-gradient-to-r from-bg to-transparent transition-opacity duration-300 ${
+            canScrollLeft ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-12 bg-gradient-to-l from-bg to-transparent transition-opacity duration-300 ${
+            canScrollRight ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
         <div
           ref={carouselRef}
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              scroll("left");
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              scroll("right");
+            }
+          }}
           aria-label="Milestones and certifications carousel"
-          className="flex gap-5 overflow-x-auto pb-6 pt-2 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory focus:outline-none"
+          className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 pt-2 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory focus:outline-none"
         >
           {/* Hackathon Milestones */}
           {(filter === "all" || filter === "competitions") &&
