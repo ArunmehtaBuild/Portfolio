@@ -19,6 +19,54 @@ export interface Certificate {
 const fromFile = (what: string, checkedOn = "2026-10-15"): Source => ({ status: "verified", source: `${what}, provided by Arun`, checkedOn });
 const arun: Source = { status: "confirmed", source: "Arun Mehta, holds the certificate", checkedOn: "2026-10-14" };
 
+export interface ProfessionalCertification {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  skills: string[];
+  image: string;
+  width: number;
+  height: number;
+  source: Source;
+}
+
+export const technicalCertifications: ProfessionalCertification[] = [
+  {
+    id: "oracle-ai-foundations",
+    title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+    issuer: "Oracle University",
+    date: "August 2025",
+    skills: ["Cloud AI Services", "LLMs & GenAI", "ML Infrastructure"],
+    image: "oracle-oci-ai-foundations.jpg",
+    width: 1600,
+    height: 1100,
+    source: fromFile("Oracle eCertificate PDF"),
+  },
+  {
+    id: "mongodb-core",
+    title: "MongoDB Overview: Core Concepts & Architecture",
+    issuer: "MongoDB Skill Academy",
+    date: "March 2026",
+    skills: ["Document Modeling", "Aggregation Pipeline", "Clustering"],
+    image: "mongodb-overview.jpg",
+    width: 1600,
+    height: 1131,
+    source: fromFile("MongoDB proof of completion PDF"),
+  },
+  {
+    id: "iit-kanpur-iot",
+    title: "Student Development Program on Internet of Things",
+    issuer: "E&ICT Academy, IIT Kanpur",
+    date: "September 2025",
+    skills: ["Embedded Telemetry", "MQTT Protocol", "Sensor Interfacing"],
+    image: "iit-kanpur-iot.jpg",
+    width: 1262,
+    height: 956,
+    source: fromFile("E&ICT Academy IIT Kanpur certificate PDF"),
+  },
+];
+
 export const certificates: Certificate[] = [
   {
     title: "VibeForge’26, ADGIPS E-Cell",
