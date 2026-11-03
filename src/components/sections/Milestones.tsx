@@ -1,87 +1,145 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { technicalCertifications } from "@/data/certificates";
 import { milestones } from "@/data/milestones";
-import { RichText } from "../RichText";
-import { SplitWords } from "../motion/Reveal";
-import { useMedia } from "../motion/useMedia";
+import { CertificateModal, type ModalEvidence } from "../milestones/CertificateModal";
+import { CredentialCard } from "../milestones/CredentialCard";
+import { MilestoneCard } from "../milestones/MilestoneCard";
+import { FadeUp } from "../motion/Reveal";
+import { SectionHead } from "./SectionHead";
 
-// Desktop: the section pins and vertical scrolling slides the cards sideways.
-// Phones: a native swipeable row with snap points.
+type TabFilter = "all" | "competitions" | "certifications";
+
 export function Milestones() {
-  const ref = useRef<HTMLElement>(null);
-  const track = useRef<HTMLOListElement>(null);
-  const pinned = useMedia("(min-width: 1024px)");
-  const [distance, setDistance] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -distance]);
+  const [filter, setFilter] = useState<TabFilter>("all");
+  const [selectedEvidence, setSelectedEvidence] = useState<ModalEvidence | null>(null);
 
-  // How far the track must travel so its last card ends inside the viewport.
-  useEffect(() => {
-    if (!pinned || !track.current) return;
-    const measure = () => setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth + 64));
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [pinned]);
-  const progress = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
+  const competitionCount = milestones.length;
+  const certCount = technicalCertifications.length;
+
+  const showCompetitions = filter === "all" || filter === "competitions";
+  const showCertifications = filter === "all" || filter === "certifications";
 
   return (
-    <section ref={ref} id="milestones" data-stop="milestones" aria-labelledby="milestones-title" className="relative lg:h-[260vh]">
-      <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
-        <div className="mx-auto w-full max-w-7xl px-5 pt-28 sm:px-8 lg:pt-0">
-          <p className="label flex items-center gap-3">
-            <span className="text-accent">04</span>
-            <span className="inline-block h-px w-10 bg-accent" />
-            Track record
-          </p>
-          <div className="mt-6 flex items-end justify-between gap-6">
-            <h2 id="milestones-title" className="flex flex-wrap items-baseline gap-x-4 leading-[0.95]">
-              <span className="font-serif text-[clamp(2.8rem,6.4vw,5.4rem)] text-accent italic">
-                <SplitWords text="My" />
-              </span>
-              <span className="wide text-[clamp(2.3rem,5.6vw,4.6rem)]">
-                <SplitWords text="Milestones" delay={0.1} />
-              </span>
-            </h2>
-            <div className="mb-3 hidden w-48 lg:block" aria-hidden="true">
-              <div className="h-[2px] w-full bg-line">
-                <motion.div style={{ scaleX: progress }} className="h-full origin-left bg-accent" />
-              </div>
-              <p className="label mt-2 text-right">Scroll →</p>
-            </div>
-          </div>
+    <section
+      id="milestones"
+      data-stop="milestones"
+      aria-labelledby="milestones-title"
+      className="mx-auto max-w-7xl px-5 pt-16 pb-24 sm:px-8 sm:pt-20 sm:pb-32"
+    >
+      {/* Section Head */}
+      <SectionHead
+        index="04"
+        label="Track record"
+        id="milestones-title"
+        accent="My"
+        title="Milestones"
+        aside="Hackathon victories, national finalist selections, and verified technical credentials with direct evidence."
+      />
+
+      {/* Filter Tabs & Counter */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFilter("all")}
+            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+              filter === "all"
+                ? "bg-accent text-bg shadow-sm"
+                : "border border-line text-muted hover:border-accent/60 hover:text-fg"
+            }`}
+          >
+            All Evidence ({competitionCount + certCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("competitions")}
+            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+              filter === "competitions"
+                ? "bg-accent text-bg shadow-sm"
+                : "border border-line text-muted hover:border-accent/60 hover:text-fg"
+            }`}
+          >
+            Hackathons & Wins ({competitionCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter("certifications")}
+            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+              filter === "certifications"
+                ? "bg-accent text-bg shadow-sm"
+                : "border border-line text-muted hover:border-accent/60 hover:text-fg"
+            }`}
+          >
+            Certifications ({certCount})
+          </button>
         </div>
 
-        <div className="mt-12 overflow-x-auto pb-6 [scrollbar-width:none] lg:overflow-visible lg:pb-0">
-          <motion.ol
-            ref={track}
-            style={pinned ? { x } : undefined}
-            className="flex w-max snap-x snap-mandatory gap-5 px-5 sm:px-8 lg:snap-none lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
-          >
-            {milestones.map((m, i) => (
-              <li
-                key={m.event}
-                className="flex w-[78vw] max-w-[24rem] shrink-0 snap-start flex-col justify-between gap-10 rounded-3xl border border-line bg-card p-7 sm:w-[24rem] lg:h-[24rem]"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="font-mono text-[0.72rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="label text-right">{m.event}</span>
-                </div>
-                <div>
-                  <p className="font-serif text-[clamp(2.4rem,4vw,3.4rem)] leading-[0.95] italic">{m.result}</p>
-                  {m.detail && (
-                    <p className="mt-4 text-[0.98rem] leading-[1.6] text-muted">
-                      <RichText text={m.detail} />
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </motion.ol>
-        </div>
+        <p className="font-mono text-[0.72rem] text-muted">
+          Click any photo to inspect high-resolution credential
+        </p>
       </div>
+
+      {/* Hackathons & Milestones Grid */}
+      {showCompetitions && (
+        <div className="mt-10">
+          {filter === "all" && (
+            <div className="mb-6 flex items-center justify-between">
+              <h3 className="label text-[0.8rem] text-accent tracking-widest uppercase">
+                Hackathons & Competition Victories
+              </h3>
+              <span className="font-mono text-[0.72rem] text-muted">8 achievements</span>
+            </div>
+          )}
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+            {milestones.map((m, i) => (
+              <FadeUp key={m.id} delay={i * 0.04}>
+                <MilestoneCard
+                  milestone={m}
+                  index={i}
+                  onSelectEvidence={(ev) => setSelectedEvidence(ev)}
+                />
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Industry Accreditations Shelf */}
+      {showCertifications && (
+        <div className={showCompetitions ? "mt-16 pt-12 border-t border-line" : "mt-10"}>
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="label text-accent">Professional Accreditations</p>
+              <h3 className="mt-2 font-serif text-[1.8rem] italic text-fg">
+                Industry & University Certifications
+              </h3>
+            </div>
+            <p className="max-w-md font-mono text-[0.76rem] text-muted sm:text-right">
+              Validated expertise in cloud infrastructure, distributed databases, and IoT telemetry.
+            </p>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {technicalCertifications.map((cert, i) => (
+              <FadeUp key={cert.id} delay={i * 0.05}>
+                <CredentialCard
+                  cert={cert}
+                  onSelectEvidence={(ev) => setSelectedEvidence(ev)}
+                />
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Lightbox Modal */}
+      <CertificateModal
+        item={selectedEvidence}
+        onClose={() => setSelectedEvidence(null)}
+      />
     </section>
   );
 }
