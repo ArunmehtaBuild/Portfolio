@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Milestone, MilestoneBadge } from "@/data/milestones";
 import { RichText } from "../RichText";
 import type { ModalEvidence } from "./CertificateModal";
@@ -30,13 +30,57 @@ function getBadgeStyle(badge: MilestoneBadge) {
   }
 }
 
+function getKindLabel(kind?: string, fallbackIndex = 0) {
+  switch (kind) {
+    case "award":
+      return "Stage Photo";
+    case "trophy":
+      return "Trophy";
+    case "certificate":
+      return "Certificate";
+    case "summit":
+      return "Summit";
+    default:
+      return `Photo 0${fallbackIndex + 1}`;
+  }
+}
+
 export function MilestoneCard({ milestone: m, index, onSelectEvidence }: Props) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
   const hasImages = m.images && m.images.length > 0;
   const currentImg = hasImages ? m.images![activeImgIndex] : null;
 
+  // Gentle auto-cycle through photos when idle so multi-photo items (like VibeForge) show both
+  useEffect(() => {
+    if (!hasImages || m.images!.length <= 1 || isHovered) return;
+    const interval = setInterval(() => {
+      setActiveImgIndex((prev) => (prev + 1) % m.images!.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [hasImages, m.images, isHovered]);
+
+  const handleOpenEvidence = (imgIndex: number) => {
+    if (!hasImages) return;
+    const target = m.images![imgIndex];
+    onSelectEvidence({
+      file: target.file,
+      title: m.event,
+      subtitle: `${m.result} · ${m.date || "Verified Record"}`,
+      caption: target.caption,
+      verifiedLabel: "Verified Hackathon Evidence",
+      gallery: m.images?.map((img) => ({ file: img.file, caption: img.caption })),
+      initialIndex: imgIndex,
+    });
+  };
+
   return (
-    <article className="group relative flex w-[285px] sm:w-[315px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-card/90 transition-all duration-300 hover:border-accent/50 hover:bg-card hover:shadow-xl">
+    <article
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="group relative flex w-[285px] sm:w-[315px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-card/90 transition-all duration-300 hover:border-accent/50 hover:bg-card hover:shadow-xl"
+    >
       {/* Top Header */}
       <div className="p-4 sm:p-5 pb-3">
         <div className="flex items-center justify-between gap-2">
@@ -69,32 +113,19 @@ export function MilestoneCard({ milestone: m, index, onSelectEvidence }: Props) 
           <div className="space-y-2">
             {/* Main Image Container */}
             <div
-              onClick={() =>
-                onSelectEvidence({
-                  file: currentImg.file,
-                  title: m.event,
-                  subtitle: `${m.result} · ${m.date || "Verified Record"}`,
-                  caption: currentImg.caption,
-                  verifiedLabel: "Verified Hackathon Evidence",
-                })
-              }
+              onClick={() => handleOpenEvidence(activeImgIndex)}
               className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-line bg-black/40 transition-all duration-300 hover:border-accent/60"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  onSelectEvidence({
-                    file: currentImg.file,
-                    title: m.event,
-                    subtitle: `${m.result} · ${m.date || "Verified Record"}`,
-                    caption: currentImg.caption,
-                    verifiedLabel: "Verified Hackathon Evidence",
-                  });
+                  handleOpenEvidence(activeImgIndex);
                 }
               }}
               aria-label={`Inspect evidence for ${m.event}`}
             >
               <Image
+                key={currentImg.file}
                 src={`/certificates/${currentImg.file}`}
                 alt={currentImg.caption}
                 fill
@@ -114,10 +145,9 @@ export function MilestoneCard({ milestone: m, index, onSelectEvidence }: Props) 
               </div>
             </div>
 
-            {/* Thumbnail switcher if multiple images */}
+            {/* Thumbnail switcher if multiple images (e.g. VibeForge with trophy + stage photo) */}
             {m.images!.length > 1 && (
-              <div className="flex items-center gap-1.5 pt-0.5">
-                <span className="font-mono text-[0.62rem] text-muted">Photos:</span>
+              <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto [scrollbar-width:none]">
                 {m.images!.map((img, i) => (
                   <button
                     key={img.file}
@@ -126,13 +156,13 @@ export function MilestoneCard({ milestone: m, index, onSelectEvidence }: Props) 
                       e.stopPropagation();
                       setActiveImgIndex(i);
                     }}
-                    className={`rounded border px-1.5 py-0.5 font-mono text-[0.62rem] transition cursor-pointer ${
+                    className={`rounded border px-2 py-0.5 font-mono text-[0.62rem] transition cursor-pointer whitespace-nowrap ${
                       activeImgIndex === i
-                        ? "border-accent bg-accent/20 text-accent font-semibold"
+                        ? "border-accent bg-accent/20 text-accent font-semibold shadow-xs"
                         : "border-line text-muted hover:border-zinc-500 hover:text-fg"
                     }`}
                   >
-                    {img.kind || `0${i + 1}`}
+                    {getKindLabel(img.kind, i)}
                   </button>
                 ))}
               </div>
