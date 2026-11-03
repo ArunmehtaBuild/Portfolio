@@ -27,14 +27,7 @@ interface Props {
 
 export function CertificateModal({ item, onClose }: Props) {
   const lenis = useLenis();
-  const [photoIndex, setPhotoIndex] = useState(0);
-
-  // Sync photoIndex when item changes
-  useEffect(() => {
-    if (item) {
-      setPhotoIndex(item.initialIndex ?? 0);
-    }
-  }, [item]);
+  const [photoIndex, setPhotoIndex] = useState(item?.initialIndex ?? 0);
 
   const lockScroll = useCallback(() => {
     lenis?.stop();
