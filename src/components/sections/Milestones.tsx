@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { technicalCertifications } from "@/data/certificates";
 import { milestones } from "@/data/milestones";
 import { CertificateModal, type ModalEvidence } from "../milestones/CertificateModal";
 import { CredentialCard } from "../milestones/CredentialCard";
 import { MilestoneCard } from "../milestones/MilestoneCard";
-import { FadeUp } from "../motion/Reveal";
 import { SectionHead } from "./SectionHead";
 
 type TabFilter = "all" | "competitions" | "certifications";
@@ -14,12 +13,66 @@ type TabFilter = "all" | "competitions" | "certifications";
 export function Milestones() {
   const [filter, setFilter] = useState<TabFilter>("all");
   const [selectedEvidence, setSelectedEvidence] = useState<ModalEvidence | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const competitionCount = milestones.length;
   const certCount = technicalCertifications.length;
 
-  const showCompetitions = filter === "all" || filter === "competitions";
-  const showCertifications = filter === "all" || filter === "certifications";
+  // Check scroll bounds and update progress bar
+  const updateScrollState = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanScrollLeft(scrollLeft > 10);
+    setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+
+    const maxScroll = scrollWidth - clientWidth;
+    setProgress(maxScroll > 0 ? scrollLeft / maxScroll : 0);
+  }, []);
+
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    updateScrollState();
+    el.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      el.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, filter]);
+
+  // Gentle auto-slide when idle (pauses on hover, touch, or active modal)
+  useEffect(() => {
+    if (isPaused || selectedEvidence) return;
+
+    const interval = setInterval(() => {
+      const el = carouselRef.current;
+      if (!el) return;
+
+      const { scrollLeft, scrollWidth, clientWidth } = el;
+      if (scrollLeft >= scrollWidth - clientWidth - 5) {
+        // Smoothly loop back to start when reaching the end
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        el.scrollBy({ left: 325, behavior: "smooth" });
+      }
+    }, 4500);
+
+    return () => clearInterval(interval);
+  }, [isPaused, selectedEvidence]);
+
+  const scroll = (direction: "left" | "right") => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const cardStep = 325; // Compact card width + gap
+    el.scrollBy({ left: direction === "left" ? -cardStep : cardStep, behavior: "smooth" });
+  };
 
   return (
     <section
@@ -29,22 +82,83 @@ export function Milestones() {
       className="mx-auto max-w-7xl px-5 pt-16 pb-24 sm:px-8 sm:pt-20 sm:pb-32"
     >
       {/* Section Head */}
-      <SectionHead
-        index="04"
-        label="Track record"
-        id="milestones-title"
-        accent="My"
-        title="Milestones"
-        aside="Hackathon victories, national finalist selections, and verified technical credentials with direct evidence."
-      />
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between border-b border-line pb-8">
+        <div>
+          <p className="label flex items-center gap-3">
+            <span className="text-accent">04</span>
+            <span className="inline-block h-px w-10 bg-accent" />
+            Track record
+          </p>
+          <h2 id="milestones-title" className="mt-5 flex flex-wrap items-baseline gap-x-4 leading-[0.95]">
+            <span className="font-serif text-[clamp(2.8rem,6.4vw,5.4rem)] text-accent italic">
+              My
+            </span>
+            <span className="wide text-[clamp(2.3rem,5.6vw,4.6rem)] font-black">
+              Milestones
+            </span>
+          </h2>
+        </div>
 
-      {/* Filter Tabs & Counter */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+        {/* Carousel Arrow Controls & Indicators */}
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:block text-right">
+            <p className="font-mono text-[0.7rem] uppercase tracking-wider text-muted">
+              Slide Track · {filter === "all" ? competitionCount + certCount : filter === "competitions" ? competitionCount : certCount} items
+            </p>
+            <div className="mt-2 h-[2px] w-36 bg-line overflow-hidden rounded-full">
+              <div
+                style={{ width: `${Math.max(12, progress * 100)}%` }}
+                className="h-full bg-accent transition-all duration-300"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scroll("left")}
+              disabled={!canScrollLeft}
+              aria-label="Previous milestone"
+              className={`flex size-10 items-center justify-center rounded-full border transition cursor-pointer ${
+                canScrollLeft
+                  ? "border-line bg-card text-fg hover:border-accent hover:text-accent hover:scale-105"
+                  : "border-line/40 text-muted/40 cursor-not-allowed"
+              }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M10 13L5 8L10 3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scroll("right")}
+              disabled={!canScrollRight}
+              aria-label="Next milestone"
+              className={`flex size-10 items-center justify-center rounded-full border transition cursor-pointer ${
+                canScrollRight
+                  ? "border-line bg-card text-fg hover:border-accent hover:text-accent hover:scale-105"
+                  : "border-line/40 text-muted/40 cursor-not-allowed"
+              }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M6 3L11 8L6 13" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Tabs & Subtitle */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setFilter("all")}
-            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+            onClick={() => {
+              setFilter("all");
+              carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+            }}
+            className={`rounded-full px-4 py-1.5 font-mono text-[0.72rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
               filter === "all"
                 ? "bg-accent text-bg shadow-sm"
                 : "border border-line text-muted hover:border-accent/60 hover:text-fg"
@@ -54,19 +168,25 @@ export function Milestones() {
           </button>
           <button
             type="button"
-            onClick={() => setFilter("competitions")}
-            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+            onClick={() => {
+              setFilter("competitions");
+              carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+            }}
+            className={`rounded-full px-4 py-1.5 font-mono text-[0.72rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
               filter === "competitions"
                 ? "bg-accent text-bg shadow-sm"
                 : "border border-line text-muted hover:border-accent/60 hover:text-fg"
             }`}
           >
-            Hackathons & Wins ({competitionCount})
+            Hackathons ({competitionCount})
           </button>
           <button
             type="button"
-            onClick={() => setFilter("certifications")}
-            className={`rounded-full px-4 py-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
+            onClick={() => {
+              setFilter("certifications");
+              carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+            }}
+            className={`rounded-full px-4 py-1.5 font-mono text-[0.72rem] font-semibold tracking-wider uppercase transition cursor-pointer ${
               filter === "certifications"
                 ? "bg-accent text-bg shadow-sm"
                 : "border border-line text-muted hover:border-accent/60 hover:text-fg"
@@ -76,64 +196,52 @@ export function Milestones() {
           </button>
         </div>
 
-        <p className="font-mono text-[0.72rem] text-muted">
-          Click any photo to inspect high-resolution credential
-        </p>
+        <div className="flex items-center gap-3">
+          <span className="inline-block size-1.5 rounded-full bg-accent animate-pulse" />
+          <p className="font-mono text-[0.7rem] text-muted">
+            Drag or swipe horizontally · Auto-slides when idle
+          </p>
+        </div>
       </div>
 
-      {/* Hackathons & Milestones Grid */}
-      {showCompetitions && (
-        <div className="mt-10">
-          {filter === "all" && (
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="label text-[0.8rem] text-accent tracking-widest uppercase">
-                Hackathons & Competition Victories
-              </h3>
-              <span className="font-mono text-[0.72rem] text-muted">8 achievements</span>
-            </div>
-          )}
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-            {milestones.map((m, i) => (
-              <FadeUp key={m.id} delay={i * 0.04}>
+      {/* Moving Tiles Horizontal Carousel Track */}
+      <div
+        className="relative mt-8 -mx-5 px-5 sm:-mx-8 sm:px-8"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+      >
+        <div
+          ref={carouselRef}
+          tabIndex={0}
+          aria-label="Milestones and certifications carousel"
+          className="flex gap-5 overflow-x-auto pb-6 pt-2 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory focus:outline-none"
+        >
+          {/* Hackathon Milestones */}
+          {(filter === "all" || filter === "competitions") &&
+            milestones.map((m, i) => (
+              <div key={m.id} className="snap-start shrink-0">
                 <MilestoneCard
                   milestone={m}
                   index={i}
                   onSelectEvidence={(ev) => setSelectedEvidence(ev)}
                 />
-              </FadeUp>
+              </div>
             ))}
-          </div>
-        </div>
-      )}
 
-      {/* Industry Accreditations Shelf */}
-      {showCertifications && (
-        <div className={showCompetitions ? "mt-16 pt-12 border-t border-line" : "mt-10"}>
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="label text-accent">Professional Accreditations</p>
-              <h3 className="mt-2 font-serif text-[1.8rem] italic text-fg">
-                Industry & University Certifications
-              </h3>
-            </div>
-            <p className="max-w-md font-mono text-[0.76rem] text-muted sm:text-right">
-              Validated expertise in cloud infrastructure, distributed databases, and IoT telemetry.
-            </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {technicalCertifications.map((cert, i) => (
-              <FadeUp key={cert.id} delay={i * 0.05}>
+          {/* Technical Certifications */}
+          {(filter === "all" || filter === "certifications") &&
+            technicalCertifications.map((cert) => (
+              <div key={cert.id} className="snap-start shrink-0">
                 <CredentialCard
                   cert={cert}
                   onSelectEvidence={(ev) => setSelectedEvidence(ev)}
                 />
-              </FadeUp>
+              </div>
             ))}
-          </div>
         </div>
-      )}
+      </div>
 
       {/* Interactive Lightbox Modal */}
       <CertificateModal
