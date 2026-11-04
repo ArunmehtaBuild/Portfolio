@@ -20,21 +20,47 @@ export function Milestones() {
   const [selectedEvidence, setSelectedEvidence] = useState<ModalEvidence | null>(null);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -distance]);
+  const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
+  const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
-  // How far the track must travel so its last card ends inside the viewport.
+  // Precisely measure the distance so the last milestone card stops exactly at the viewport container edge.
   useEffect(() => {
     if (!pinned || !track.current) return;
-    const measure = () => setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth + 64));
+
+    const measure = () => {
+      const el = track.current;
+      if (!el) return;
+      const lastCard = el.lastElementChild as HTMLElement;
+      if (!lastCard) return;
+
+      const lastCardRight = lastCard.offsetLeft + lastCard.offsetWidth;
+      const viewportWidth = window.innerWidth;
+      const containerMargin = Math.max(32, (viewportWidth - 1280) / 2 + 32);
+      const targetRight = viewportWidth - containerMargin;
+
+      const neededDistance = Math.max(0, lastCardRight - targetRight);
+      setDistance(neededDistance);
+    };
+
     measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track.current);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [pinned]);
 
-  const progress = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
-
   return (
-    <section ref={ref} id="milestones" data-stop="milestones" aria-labelledby="milestones-title" className="relative lg:h-[260vh]">
+    <section
+      ref={ref}
+      id="milestones"
+      data-stop="milestones"
+      aria-labelledby="milestones-title"
+      style={{ height: pinned && distance > 0 ? `calc(100vh + ${distance}px)` : undefined }}
+      className="relative"
+    >
       <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
         <div className="mx-auto w-full max-w-7xl px-5 pt-28 sm:px-8 lg:pt-0">
           <p className="label flex items-center gap-3">
