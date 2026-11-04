@@ -129,17 +129,17 @@ function MilestoneItem({
 
   return (
     <li
-      className="flex w-[78vw] max-w-[22rem] shrink-0 snap-start flex-col justify-between gap-6 rounded-3xl border border-line bg-card p-6 sm:w-[22rem] sm:p-7"
+      className="flex w-[72vw] max-w-[18.5rem] shrink-0 snap-start flex-col justify-between gap-4 rounded-2xl border border-line bg-card p-4 sm:w-[18.5rem] sm:p-5 transition-all duration-300 hover:border-accent/40"
     >
       <div>
-        <div className="flex items-start justify-between gap-4">
-          <span className="font-mono text-[0.72rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
-          <span className="label text-right">{m.event}</span>
+        <div className="flex items-start justify-between gap-3">
+          <span className="font-mono text-[0.68rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
+          <span className="label text-right text-[0.68rem] line-clamp-1">{m.event}</span>
         </div>
-        <div className="mt-4">
-          <p className="font-serif text-[clamp(2.1rem,3.4vw,2.9rem)] leading-[0.95] italic">{m.result}</p>
+        <div className="mt-3">
+          <p className="font-serif text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1] italic text-fg">{m.result}</p>
           {m.detail && (
-            <p className="mt-3 text-[0.95rem] leading-[1.6] text-muted">
+            <p className="mt-2 text-[0.84rem] leading-[1.5] text-muted line-clamp-3">
               <RichText text={m.detail} />
             </p>
           )}
@@ -160,14 +160,14 @@ function MilestoneItem({
               initialIndex: 0,
             })
           }
-          className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-2xl border border-line bg-card transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-line bg-card transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           aria-label={`View photo for ${m.event}`}
         >
           <Image
             src={`/certificates/${leadImage.file}`}
             alt={leadImage.caption || m.event}
             fill
-            sizes="(min-width: 640px) 22rem, 78vw"
+            sizes="(min-width: 640px) 18.5rem, 72vw"
             className="object-cover"
           />
         </button>
