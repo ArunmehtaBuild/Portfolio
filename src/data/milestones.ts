@@ -41,18 +41,18 @@ export const milestones: Milestone[] = [
     detail: "Team victory at the flagship entrepreneurship hackathon, awarded trophy and prize winner certificate.",
     images: [
       {
-        file: "vibeforge-award.jpg",
-        caption: "Award Ceremony · Receiving trophy & certificate on stage",
-        kind: "award",
-        width: 1247,
-        height: 1600,
-      },
-      {
         file: "vibeforge-trophy.jpg",
         caption: "Winner Trophy & Certificate · ADGIPS E-Cell",
         kind: "trophy",
         width: 1280,
         height: 939,
+      },
+      {
+        file: "vibeforge-award.jpg",
+        caption: "Award Ceremony · Receiving trophy & certificate on stage",
+        kind: "award",
+        width: 1247,
+        height: 1600,
       },
       {
         file: "vibeforge-certificate.jpg",
