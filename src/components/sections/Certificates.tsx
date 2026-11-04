@@ -85,32 +85,22 @@ function CertificatePhoto({
               file: c.image!,
               title: c.title,
               subtitle: c.note,
-              caption: `Verified proof · ${typeof c.source === "object" && c.source?.source ? c.source.source : "Held by Arun Mehta"}`,
-              verifiedLabel: "Verified Credential Evidence",
+              caption: c.note,
             });
           }
         }}
         tabIndex={copy ? -1 : undefined}
         aria-label={`View full certificate: ${c.title} - ${c.note}`}
         data-cursor="View"
-        className="group relative block size-full cursor-pointer overflow-hidden rounded-2xl border border-line bg-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative block size-full cursor-pointer overflow-hidden rounded-2xl border border-line bg-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Image
           src={`/certificates/${c.image}`}
           alt={`${c.title}: ${c.note}`}
           fill
           sizes="(min-width: 640px) 19rem, 14rem"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover transition-transform duration-500 hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="font-mono text-[0.68rem] text-zinc-200 line-clamp-1 drop-shadow">
-            {c.title}
-          </span>
-          <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[0.6rem] font-bold text-bg uppercase">
-            Inspect ↗
-          </span>
-        </div>
       </button>
     </li>
   );
