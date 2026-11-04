@@ -105,13 +105,12 @@ export function CertificateModal({ item, onClose }: Props) {
             {/* Header bar */}
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-2 rounded-full bg-accent animate-pulse" />
                 <span className="font-mono text-[0.72rem] tracking-wider uppercase text-muted">
-                  {item.verifiedLabel || "Verified Evidence"}
+                  {item.subtitle || "Photo"}
                 </span>
                 {hasGallery && (
-                  <span className="rounded-full border border-line bg-zinc-900 px-2.5 py-0.5 font-mono text-[0.68rem] text-accent">
-                    Photo {photoIndex + 1} of {currentList.length}
+                  <span className="font-mono text-[0.72rem] text-accent">
+                    · {photoIndex + 1} of {currentList.length}
                   </span>
                 )}
               </div>
@@ -192,16 +191,16 @@ export function CertificateModal({ item, onClose }: Props) {
                   href={`/certificates/${currentPhoto.file}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 font-mono text-[0.75rem] uppercase tracking-wider text-accent transition hover:border-accent hover:bg-accent/10"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 font-mono text-[0.75rem] uppercase tracking-wider text-muted transition hover:border-accent hover:text-accent"
                 >
-                  Raw File ↗
+                  Full file ↗
                 </a>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-full bg-accent px-5 py-2 font-mono text-[0.75rem] font-semibold uppercase tracking-wider text-bg transition hover:brightness-110 cursor-pointer"
+                  className="rounded-full bg-fg px-5 py-2 font-mono text-[0.75rem] font-semibold uppercase tracking-wider text-bg transition hover:bg-accent cursor-pointer"
                 >
-                  Done
+                  Close
                 </button>
               </div>
             </div>
