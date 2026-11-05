@@ -9,8 +9,6 @@ export function Projects() {
       projects={orderedProjects}
       header={
         <SectionHead
-          index="03"
-          label="Projects"
           id="projects-title"
           accent="My"
           title="Projects"
