@@ -63,12 +63,7 @@ export function Milestones() {
     >
       <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
         <div className="mx-auto w-full max-w-7xl px-5 pt-28 sm:px-8 lg:pt-0">
-          <p className="label flex items-center gap-3">
-            <span className="text-accent">04</span>
-            <span className="inline-block h-px w-10 bg-accent" />
-            Track record
-          </p>
-          <div className="mt-6 flex items-end justify-between gap-6">
+          <div className="flex items-end justify-between gap-6">
             <h2 id="milestones-title" className="flex flex-wrap items-baseline gap-x-4 leading-[0.95]">
               <span className="font-serif text-[clamp(2.8rem,6.4vw,5.4rem)] text-accent italic">
                 <SplitWords text="My" />
