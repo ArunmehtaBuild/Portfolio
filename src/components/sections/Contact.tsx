@@ -12,12 +12,7 @@ export function Contact() {
   return (
     <section id="contact" data-stop="contact" aria-labelledby="contact-title" className="relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-5 pt-24 pb-24 sm:px-8 sm:pt-32">
-          <p className="label flex items-center gap-3">
-            <span className="text-accent">05</span>
-            <span className="inline-block h-px w-10 bg-accent" />
-            Contact
-          </p>
-          <h2 id="contact-title" className="mt-8 max-w-[56rem] leading-[0.98]">
+          <h2 id="contact-title" className="max-w-[56rem] leading-[0.98]">
             <span className="block font-serif text-[clamp(2.2rem,5vw,4.2rem)] text-accent italic">
               <SplitWords text="Open to internships, collaborations" />
             </span>
