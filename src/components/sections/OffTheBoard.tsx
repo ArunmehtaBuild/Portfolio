@@ -7,8 +7,7 @@ export function OffTheBoard() {
     <section aria-labelledby="off-title" className="mx-auto max-w-7xl px-5 pt-10 pb-6 sm:px-8">
       <div className="flex flex-col gap-6 border-t border-line pt-10 md:flex-row md:items-start md:gap-16">
         <h2 id="off-title" className="shrink-0 md:w-56">
-          <span className="label block">Off the board</span>
-          <span className="mt-2 block font-serif text-[1.9rem] leading-none italic">Outside the terminal</span>
+          <span className="block font-serif text-[1.9rem] leading-none italic">Outside the terminal</span>
         </h2>
         <ul className="grid flex-1 gap-3 sm:grid-cols-2">
           {offTheMap.map((item, i) => (
