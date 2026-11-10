@@ -55,46 +55,51 @@ export function CopyEmailButton({ email, className = "" }: CopyEmailButtonProps)
   }, []);
 
   return (
-    <div className={`relative inline-flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`}>
+    <div className={`relative inline-flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 ${className}`}>
       <button
         type="button"
         onClick={copyToClipboard}
         aria-label={copied ? "Email address copied to clipboard" : `Click to copy email address ${email}`}
-        className="group inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        title="Click to copy email"
+        className="group inline-flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl text-left cursor-pointer transition-all duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
       >
-        <span className="break-all sm:break-normal font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic text-fg transition-colors duration-200 group-hover:text-accent bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 duration-500 group-hover:bg-[length:100%_2px]">
+        <span
+          className={`break-all sm:break-normal font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic transition-colors duration-300 pb-1 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat group-hover:bg-[length:100%_2px] ${
+            copied ? "text-accent bg-[length:100%_2px]" : "text-fg group-hover:text-accent"
+          }`}
+        >
           {email}
         </span>
 
-        {/* Side text badge: "click to copy" -> "copied!" */}
+        {/* Dynamic status pill */}
         <span
           aria-hidden="true"
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.72rem] tracking-wider uppercase select-none transition-all duration-200 ${
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.72rem] tracking-wider uppercase select-none transition-all duration-300 ease-out ${
             copied
-              ? "border-accent bg-accent/15 text-accent font-medium shadow-sm"
-              : "border-line bg-card/60 text-muted group-hover:border-accent/60 group-hover:text-fg group-hover:bg-card"
+              ? "border-accent bg-accent/20 text-accent font-semibold shadow-[0_0_15px_rgba(214,255,92,0.25)] scale-105"
+              : "border-line bg-card/70 text-muted group-hover:border-accent/70 group-hover:text-fg group-hover:bg-card group-hover:shadow-sm"
           }`}
         >
           {copied ? (
             <>
               <svg
-                width="12"
-                height="12"
+                width="13"
+                height="13"
                 viewBox="0 0 14 14"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.2"
+                strokeWidth="2.4"
                 className="text-accent"
               >
-                <path d="M2 7.5L5.5 11L12 3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2.5 7.5L5.5 10.5L11.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span>copied!</span>
             </>
           ) : (
             <>
               <svg
-                width="12"
-                height="12"
+                width="13"
+                height="13"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
