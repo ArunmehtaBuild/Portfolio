@@ -78,44 +78,13 @@ export function CopyEmailButton({ email, className = "" }: CopyEmailButtonProps)
         {/* Status pill: "click to copy" -> "copied!" */}
         <span
           aria-hidden="true"
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.72rem] tracking-wider uppercase select-none transition-all duration-300 ease-out ${
+          className={`shrink-0 inline-flex items-center rounded-full border px-3 py-1 font-mono text-[0.72rem] tracking-wider uppercase select-none transition-all duration-300 ease-out ${
             copied
               ? "border-accent bg-accent/20 text-accent font-semibold shadow-[0_0_15px_rgba(214,255,92,0.3)] scale-105"
               : "border-line bg-card/70 text-muted group-hover:border-accent/70 group-hover:text-fg group-hover:bg-card group-hover:shadow-sm"
           }`}
         >
-          {copied ? (
-            <>
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                className="text-accent transition-transform duration-200"
-              >
-                <path d="M2.5 7.5L5.5 10.5L11.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>copied!</span>
-            </>
-          ) : (
-            <>
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="opacity-70 transition-opacity group-hover:opacity-100"
-              >
-                <rect x="5" y="5" width="8" height="8" rx="1.5" />
-                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" strokeLinecap="round" />
-              </svg>
-              <span>click to copy</span>
-            </>
-          )}
+          {copied ? "copied!" : "click to copy"}
         </span>
       </button>
 
