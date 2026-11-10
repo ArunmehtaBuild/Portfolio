@@ -1,6 +1,7 @@
 import { profile } from "@/data/profile";
 import { FadeUp, SplitWords } from "../motion/Reveal";
 import { Typewriter } from "../motion/Typewriter";
+import { CopyEmailButton } from "./CopyEmailButton";
 
 export function Contact() {
   const links = [
@@ -28,17 +29,7 @@ contributions.`}
           </h2>
 
           <FadeUp delay={0.2} className="mt-12">
-            <a
-              href={`mailto:${profile.email}`}
-              className="group inline-flex flex-wrap items-baseline gap-x-4 font-serif text-[clamp(1.5rem,4.6vw,3.6rem)] italic rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <span className="break-all sm:break-normal bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
-                {profile.email}
-              </span>
-              <span aria-hidden="true" className="font-sans text-[0.5em] text-accent not-italic transition-transform group-hover:translate-x-2">
-                →
-              </span>
-            </a>
+            <CopyEmailButton email={profile.email} />
           </FadeUp>
 
           <ul className="mt-14 grid gap-3 sm:grid-cols-3">
