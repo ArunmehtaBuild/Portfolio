@@ -67,6 +67,7 @@ export const nexera = {
       value: "4k+",
       label: "subscribers on the IPUNEX YouTube channel",
       source: { status: "verified", source: "youtube.com/@ipunexofficial showed 3.62K", checkedOn: NEXERA_CHECKED_ON },
+      align: "center",
     },
     { value: "700+", label: "free notes and previous-year papers", source: site("") },
     { value: "40+", label: "GGSIPU colleges on IPUClan", source: site("") },

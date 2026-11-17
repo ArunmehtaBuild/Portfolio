@@ -17,6 +17,7 @@ export interface Stat {
   value: string;
   label: string;
   source: Source;
+  align?: "left" | "center" | "right";
 }
 
 export interface Link {
