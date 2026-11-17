@@ -10,12 +10,21 @@ export function Experience() {
   const build = nexera.building.map((b) => ({ title: b.heading, text: b.text }));
 
   return (
-    <section id="experience" data-stop="experience" aria-labelledby="experience-title" className="mx-auto max-w-7xl px-5 pt-12 pb-24 sm:px-8 sm:pt-16 sm:pb-32">
-      <SectionHead id="experience-title" accent="Where" title="I work" />
+    <section id="experience" aria-labelledby="experience-title" className="relative mx-auto max-w-7xl px-5 pt-12 pb-24 sm:px-8 sm:pt-16 sm:pb-32">
+      {/* Desktop stop anchor: triggers dark palette at the top of Experience on desktop viewports */}
+      <div className="hidden lg:block absolute inset-x-0 top-0 h-10 pointer-events-none" data-stop="experience" />
+
+      {/* Mobile lighter-theme stop anchor: keeps ivory tone active across section heading */}
+      <div className="relative">
+        <div className="lg:hidden absolute inset-0 pointer-events-none" data-stop="about" />
+        <SectionHead id="experience-title" accent="Where" title="I work" />
+      </div>
 
       <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-16">
         {/* Role card */}
-        <FadeUp className="lg:col-span-4">
+        <FadeUp className="relative lg:col-span-4">
+          {/* Mobile lighter-theme stop anchor: preserves ivory tone through Nexera role card until launches */}
+          <div className="lg:hidden absolute inset-0 pointer-events-none" data-stop="about" />
           <div className="lg:sticky lg:top-28">
             <p className="label">{nexera.period}</p>
             <h3 className="wide mt-4 text-[clamp(2.2rem,4vw,3rem)] leading-none">{nexera.project}</h3>
