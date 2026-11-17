@@ -17,9 +17,7 @@ export function ActiveStopProvider({ stops, children }: { stops: Stop[]; childre
   const [active, setActive] = useState(stops[0].id);
 
   useEffect(() => {
-    const elements = stops
-      .map((s) => document.querySelector<HTMLElement>(`[data-stop="${s.id}"]`))
-      .filter((el): el is HTMLElement => el !== null);
+    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
     if (elements.length === 0) return;
 
     const observer = new IntersectionObserver(

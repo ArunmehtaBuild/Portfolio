@@ -70,7 +70,8 @@ function usePoseFromScroll(order: string[]) {
     const measure = () => {
       let prev = 0;
       anchors.current = order.map((id, idx) => {
-        const el = document.querySelector<HTMLElement>(`[data-stop="${id}"]`);
+        const matches = Array.from(document.querySelectorAll<HTMLElement>(`[data-stop="${id}"]`));
+        const el = matches.find((m) => m.offsetParent !== null || m.getBoundingClientRect().height > 0) ?? matches[0];
         let top = el ? el.getBoundingClientRect().top + window.scrollY : 0;
         // Safety guard: each section's offset must be strictly below the previous one.
         // Prevents unhydrated/streaming components in local dev from corrupting anchor positions.
