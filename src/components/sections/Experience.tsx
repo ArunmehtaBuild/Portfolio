@@ -59,7 +59,9 @@ export function Experience() {
           </div>
         </FadeUp>
 
-        <div className="space-y-14 lg:col-span-8">
+        <div className="relative space-y-14 lg:col-span-8">
+          {/* Mobile dark-theme stop anchor: transitions to ink right before Running it & Building it */}
+          <div className="lg:hidden absolute top-0 inset-x-0 h-4 pointer-events-none" data-stop="experience" />
           <RunBuildTabs run={nexera.running} build={build} />
           <StatRow stats={nexera.stats} caption="Nexera’s scale · company figures" compact />
         </div>
