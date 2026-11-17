@@ -64,7 +64,7 @@ export const nexera = {
     { value: "3,500+", label: "students enrolled in exam-focused premium courses", source: site(", confirmed by Arun") },
     { value: "9.8K+", label: "members in the WhatsApp community", source: site("") },
     {
-      value: "4K+",
+      value: "4k+",
       label: "subscribers on the IPUNEX YouTube channel",
       source: { status: "verified", source: "youtube.com/@ipunexofficial showed 3.62K", checkedOn: NEXERA_CHECKED_ON },
     },
