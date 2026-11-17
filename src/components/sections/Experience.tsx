@@ -29,7 +29,7 @@ export function Experience() {
             <p className="label">{nexera.period}</p>
             <h3 className="wide mt-4 text-[clamp(2.2rem,4vw,3rem)] leading-none">{nexera.project}</h3>
             <p className="mt-3 text-[1.15rem] font-semibold">{nexera.role}</p>
-            <div className="mt-5 space-y-3 text-[1rem] leading-[1.65] text-muted">
+            <div className="mt-5 space-y-3 text-[1rem] leading-[1.65] text-muted max-lg:text-fg/85">
               {nexera.whatNexeraDoes.split("\n\n").map((para, i) => (
                 <p key={i}>
                   <RichText text={para} />
@@ -50,8 +50,8 @@ export function Experience() {
               <p className="label mb-3">Launches I ran in 2026</p>
               <ul className="flex flex-wrap gap-2">
                 {nexera.launches.map((l) => (
-                  <li key={l.what} className="rounded-full border border-line px-3 py-1.5 text-[0.85rem]">
-                    <span className="font-mono text-[0.72rem] text-muted">{l.when}</span> · {l.what}
+                  <li key={l.what} className="rounded-full border border-line px-3 py-1.5 text-[0.85rem] max-lg:bg-bg/40 max-lg:border-line/80 max-lg:text-fg">
+                    <span className="font-mono text-[0.72rem] text-muted max-lg:text-muted">{l.when}</span> · {l.what}
                   </li>
                 ))}
               </ul>
